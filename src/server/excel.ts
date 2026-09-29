@@ -163,7 +163,7 @@ export async function createWorkbook(snapshot: Snapshot): Promise<Buffer> {
   const debt = setup(book, 'Debt and Credit', 'Debt and credit', snapshot, ['Name', 'Owner', 'Kind', 'Balance', 'Balance date', 'APR %', 'Minimum', 'Credit limit', 'Utilization', 'Status', 'Follow up', 'Source date', 'Source note', 'Liability']);
   for (const item of snapshot.state.debts) {
     const row = debt.lastRow!.number + 1;
-    addRow(debt, [item.name, item.owner, item.kind, money(item.balanceCents), date(item.balanceDate), item.aprPercent ?? UNKNOWN, money(item.minimumCents), money(item.creditLimitCents), item.balanceCents == null || item.creditLimitCents == null || item.creditLimitCents <= 0 ? UNKNOWN : { formula: `D${row}/H${row}`, result: item.balanceCents / item.creditLimitCents }, item.status, date(item.followupDate), date(item.sourceDate), item.sourceNote ?? UNKNOWN]);
+    addRow(debt, [item.name, item.owner, item.kind, money(item.balanceCents), date(item.balanceDate), item.aprPercent ?? UNKNOWN, money(item.minimumCents), money(item.creditLimitCents), item.balanceCents == null || item.creditLimitCents == null || item.creditLimitCents <= 0 ? UNKNOWN : { formula: `D${row}/H${row}`, result: item.balanceCents / item.creditLimitCents }, item.status, date(item.followupDate), date(item.sourceDate), item.sourceNote ?? UNKNOWN, item.liability==='authorized-user'?'Authorized user (not household debt)':item.liability??'own']);
   }
   let scoreRow = Math.max(8, debt.lastRow!.number + 2);
   debt.getCell(`A${scoreRow}`).value = 'Credit scores: model and source date';
