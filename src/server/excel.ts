@@ -152,15 +152,15 @@ export async function createWorkbook(snapshot: Snapshot): Promise<Buffer> {
   const paychecks = setup(book, 'Paychecks', 'Paycheck plan', snapshot, ['Date', 'Net', 'Confirmed', 'Received', 'Giving withheld', 'Allocated', 'Unallocated', 'Allocations']);
   for (const item of snapshot.state.paychecks) {
     const row = paychecks.lastRow!.number + 1;
-    const allocated = item.allocations.reduce((sum, a) => sum + a.amountCents, 0);
-    addRow(paychecks, [item.date, money(item.netCents), yesNo(item.confirmed), yesNo(item.received), money(item.givingWithheldCents), money(allocated), item.netCents == null ? UNKNOWN : { formula: `B${row}-F${row}`, result: (item.netCents - allocated) / 100 }, item.allocations.map(a => `${snapshot.state.categories.find(c => c.id === a.categoryId)?.name ?? UNKNOWN}: ${(a.amountCents / 100).toFixed(2)}`).join('; ')]);
+    const allocated = [...item.allocations,...(item.obligationAllocations??[])].reduce((sum, a) => sum + a.amountCents, 0);
+    addRow(paychecks, [item.date, money(item.netCents), yesNo(item.confirmed), yesNo(item.received), money(item.givingWithheldCents), money(allocated), item.netCents == null ? UNKNOWN : { formula: `B${row}-F${row}`, result: (item.netCents - allocated) / 100 }, [...item.allocations.map(a => `${snapshot.state.categories.find(c => c.id === a.categoryId)?.name ?? UNKNOWN}: ${(a.amountCents / 100).toFixed(2)}`),...(item.obligationAllocations??[]).map(a=>`${snapshot.state.obligations.find(o=>o.id===a.obligationId)?.name??UNKNOWN}: ${(a.amountCents/100).toFixed(2)}`)].join('; ')]);
   }
   finish(paychecks, [2, 5, 6, 7]);
   for (let row = 6; row <= (paychecks.lastRow?.number ?? 5); row++) paychecks.getRow(row).height = 54;
   obligationSheet(book, snapshot, 'bill', 'Bills');
   obligationSheet(book, snapshot, 'subscription', 'Subscriptions');
   obligationSheet(book, snapshot, 'bnpl', 'BNPL');
-  const debt = setup(book, 'Debt and Credit', 'Debt and credit', snapshot, ['Name', 'Owner', 'Kind', 'Balance', 'Balance date', 'APR %', 'Minimum', 'Credit limit', 'Utilization', 'Status', 'Follow up', 'Source date', 'Source note']);
+  const debt = setup(book, 'Debt and Credit', 'Debt and credit', snapshot, ['Name', 'Owner', 'Kind', 'Balance', 'Balance date', 'APR %', 'Minimum', 'Credit limit', 'Utilization', 'Status', 'Follow up', 'Source date', 'Source note', 'Liability']);
   for (const item of snapshot.state.debts) {
     const row = debt.lastRow!.number + 1;
     addRow(debt, [item.name, item.owner, item.kind, money(item.balanceCents), date(item.balanceDate), item.aprPercent ?? UNKNOWN, money(item.minimumCents), money(item.creditLimitCents), item.balanceCents == null || item.creditLimitCents == null || item.creditLimitCents <= 0 ? UNKNOWN : { formula: `D${row}/H${row}`, result: item.balanceCents / item.creditLimitCents }, item.status, date(item.followupDate), date(item.sourceDate), item.sourceNote ?? UNKNOWN]);
