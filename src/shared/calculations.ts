@@ -104,7 +104,7 @@ function periodCovered(state: BudgetState, month: string, end: DateOnly): boolea
 }
 function monthlyCategories(state: BudgetState, month: string, asOf: DateOnly, txs: Transaction[], missing: string[]): MonthlyCategory[] {
   const prior = addMonths(month, -1), priorEnd = `${prior}-${daysInMonth(prior)}`;
-  const canRoll = periodCovered(state, prior, priorEnd);
+  const canRoll = prior >= state.settings.budgetStart && periodCovered(state, prior, priorEnd);
   const planned = state.budgetLines.filter(b => b.month === month);
   if (planned.some(b => b.rolloverCents !== 0) && !canRoll) missing.push('Previous month history incomplete; rollover is provisional');
   return state.categories.map(c => {
@@ -116,11 +116,12 @@ function monthlyCategories(state: BudgetState, month: string, asOf: DateOnly, tx
     return {categoryId:c.id, name:c.name, plannedCents:base, actualCents:actual, rolloverCents:explicit, remainingCents:base === null ? null : money(base + explicit - actual, 'remaining amount')};
   });
 }
-function cashView(state: BudgetState, asOf: DateOnly, month: string, txs: Transaction[], missing: string[]): {cash:Cents|null; unreflected:Cents; reservedTxIds:Set<string>} {
+function cashView(state: BudgetState, asOf: DateOnly, month: string, txs: Transaction[], missing: string[]): {cash:Cents|null; unreflected:Cents; reservedTxIds:Set<string>; unreflectedByAccount:Map<string,Cents>} {
   const accounts = state.accounts.filter(a => cashTypes.has(a.type));
   if (!accounts.length) missing.push('No cash account');
   const unreflected: number[] = [];
   const reservedTxIds = new Set<string>();
+  const unreflectedByAccount = new Map<string,Cents>();
   const balances: number[] = [];
   for (const a of accounts) {
     if (a.balanceCents === null || !a.balanceDate) missing.push(`${a.name}: balance missing`);
@@ -136,9 +137,10 @@ function cashView(state: BudgetState, asOf: DateOnly, month: string, txs: Transa
       if (a.balanceBasis === 'available' && t.status === 'pending') continue;
       unreflected.push(-money(t.amountCents, 'unreflected payment'));
       reservedTxIds.add(t.id);
+      unreflectedByAccount.set(a.id, money((unreflectedByAccount.get(a.id) ?? 0) - t.amountCents, 'account reservation'));
     }
   }
-  return {cash: accounts.length && balances.length === accounts.length ? sum(balances) : null, unreflected:sum(unreflected), reservedTxIds};
+  return {cash: accounts.length && balances.length === accounts.length ? sum(balances) : null, unreflected:sum(unreflected), reservedTxIds, unreflectedByAccount};
 }
 function forecast(state: BudgetState, month: string): ForecastMonth[] {
   return Array.from({length:12}, (_, i) => {
@@ -151,8 +153,13 @@ function forecast(state: BudgetState, month: string): ForecastMonth[] {
     const planned = sum(lines.filter(b => b.plannedCents !== null).map(b => money(b.plannedCents!, 'planned')));
     const obligationCategories = new Set(projected.map(o => o.categoryId).filter(Boolean));
     const unbilledPlan = sum(lines.filter(b => !obligationCategories.has(b.categoryId) && b.plannedCents !== null).map(b => money(b.plannedCents!, 'planned')));
-    const overlapPlan = sum(lines.filter(b => obligationCategories.has(b.categoryId) && b.plannedCents !== null).map(b => money(b.plannedCents!, 'planned')));
-    const net = money(income - unbilledPlan - Math.max(obligations, overlapPlan), 'forecast net');
+    const billedCategoryNeed = sum([...obligationCategories].map(categoryId => {
+      const categoryBills = sum(projected.filter(o => o.categoryId === categoryId && o.amountCents !== null).map(o => money(o.amountCents!, 'obligation')));
+      const categoryPlan = sum(lines.filter(b => b.categoryId === categoryId && b.plannedCents !== null).map(b => money(b.plannedCents!, 'planned')));
+      return Math.max(categoryBills, categoryPlan);
+    }));
+    const uncategorizedBills = sum(projected.filter(o => !o.categoryId && o.amountCents !== null).map(o => money(o.amountCents!, 'obligation')));
+    const net = money(income - unbilledPlan - billedCategoryNeed - uncategorizedBills, 'forecast net');
     const incomplete = !state.settings.incomeComplete || !state.settings.billsComplete || !checks.length || checks.some(p => !p.confirmed || p.netCents === null) || projected.some(o => !o.confirmed || o.amountCents === null) || lines.some(b => b.plannedCents === null) || (i === 0 && !periodCovered(state, m, end));
     return {month:m,incomeCents:income,obligationsCents:obligations,plannedCents:planned,netCents:net,incomplete};
   });
@@ -175,7 +182,7 @@ export function buildSnapshot(state: BudgetState, month: string, asOf: DateOnly)
   const lookback = [oldestDue, `${addMonths(month, -1)}-01`, `${state.settings.budgetStart}-01`].filter((x): x is string => !!x).sort()[0];
   const allDue = state.obligations.flatMap(o => occurrencesBetween(o, lookback, dateFromDay(dayNumber(asOf) + 45))).filter(o => o.dueDate >= asOf || o.status === 'unpaid');
   const upcoming = allDue.filter(o => !paidStatuses.has(o.status) || !o.cashReflected).sort((a,b) => a.dueDate.localeCompare(b.dueDate));
-  const {cash, unreflected, reservedTxIds} = cashView(state, asOf, month, txs, missing);
+  const {cash, unreflected, reservedTxIds, unreflectedByAccount} = cashView(state, asOf, month, txs, missing);
   const reflectedTxIds = new Set(txs.filter(t => t.cashReflected).map(t => t.id));
   const linked = new Set(txs.filter(t => t.amountCents < 0).map(t => t.linkedObligationId).filter(Boolean));
   const reserve = upcoming.filter(o => o.dueDate <= horizon && !o.cashReflected).map(o => {
@@ -184,6 +191,25 @@ export function buildSnapshot(state: BudgetState, month: string, asOf: DateOnly)
     if (linked.has(o.id.split('@')[0]) && (o.paymentTransactionId && (reservedTxIds.has(o.paymentTransactionId) || reflectedTxIds.has(o.paymentTransactionId)) || o.dueDate === state.obligations.find(x => x.id === o.id.split('@')[0])?.dueDate)) return 0;
     return money(o.amountCents, 'obligation amount');
   });
+  const autopayDue = upcoming.filter(o => o.autopay && o.dueDate <= horizon && !o.cashReflected);
+  const autopayAccountIds = new Set(autopayDue.map(o => o.accountId).filter((x):x is string => !!x));
+  for (const o of autopayDue.filter(o => !o.accountId)) missing.push(`${o.name}: autopay funding account missing`);
+  for (const id of autopayAccountIds) {
+    const a = state.accounts.find(x => x.id === id && cashTypes.has(x.type));
+    if (!a || a.balanceCents === null) { missing.push(`Autopay funding account ${id}: balance missing`); continue; }
+    const obligationsForAccount = autopayDue.filter(o => o.accountId === id);
+    if (obligationsForAccount.some(o => o.amountCents === null || !o.confirmed)) continue;
+    const unlinkedDue = obligationsForAccount.filter(o => {
+      const sourceId = o.id.split('@')[0];
+      const sourceDue = state.obligations.find(x => x.id === sourceId)?.dueDate;
+      const linkedFromAccount = o.dueDate === sourceDue && txs.some(t => t.accountId === id && t.linkedObligationId === sourceId && t.amountCents < 0);
+      const paymentFromAccount = !!o.paymentTransactionId && txs.some(t => t.id === o.paymentTransactionId && t.accountId === id && t.amountCents < 0);
+      return !linkedFromAccount && !paymentFromAccount;
+    });
+    const need = sum(unlinkedDue.map(o => money(o.amountCents!, 'autopay amount')));
+    const accountCash = money(a.balanceCents - money(a.earmarkedCents ?? 0, 'earmark') - (unreflectedByAccount.get(id) ?? 0), 'funding cash');
+    if (accountCash < need) missing.push(`${a.name}: insufficient cash for autopay`);
+  }
   const buffer = money(state.settings.cashBufferCents ?? 0, 'cash buffer');
   const essentials = money(state.settings.essentialsAllowanceCents ?? 0, 'essentials allowance');
   const reserved = sum([unreflected,...reserve,buffer,essentials]);
@@ -192,6 +218,9 @@ export function buildSnapshot(state: BudgetState, month: string, asOf: DateOnly)
   const incomeTxs = monthTxs.filter(t => t.kind === 'income');
   const income = incomeTxs.length ? sum(incomeTxs.map(t => Math.max(0, money(t.amountCents, 'income')))) : sum(state.paychecks.filter(p => p.date.slice(0,7) === month && p.received && p.netCents !== null).map(p => money(p.netCents!, 'received paycheck')));
   const spent = sum(monthTxs.map(spendingAmount));
+  const postedCashOut = monthTxs.filter(t => t.status === 'posted' && t.amountCents < 0 && state.accounts.some(a => a.id === t.accountId && cashTypes.has(a.type)));
+  const debtPayments = sum(postedCashOut.filter(t => ['card-payment','bnpl-payment','loan-payment'].includes(t.kind)).map(t => -money(t.amountCents, 'debt payment')));
+  const cashOut = sum(postedCashOut.filter(t => t.kind !== 'transfer').map(t => -money(t.amountCents, 'cash outflow')));
   const giving = sum(monthTxs.filter(t => t.kind === 'giving').map(spendingAmount)) + sum(state.paychecks.filter(p => p.date.slice(0,7) === month && p.received).map(p => money(p.givingWithheldCents, 'giving withheld')));
   const debtBalances = state.debts.map(d => d.balanceCents);
   const debtTotal = !debtBalances.length || debtBalances.some(v => v === null) ? null : sum(debtBalances.map(v => money(v!, 'debt balance')));
@@ -199,7 +228,7 @@ export function buildSnapshot(state: BudgetState, month: string, asOf: DateOnly)
   const limit = credit.some(d => d.creditLimitCents === null || d.balanceCents === null) ? null : sum(credit.map(d => money(d.creditLimitCents!, 'credit limit')));
   const utilization = limit && limit > 0 ? sum(credit.map(d => money(d.balanceCents!, 'credit balance'))) / limit * 100 : null;
   const savings = sum(monthTxs.filter(t => t.kind === 'transfer' && state.accounts.some(a => a.id === t.accountId && a.type === 'savings') && t.amountCents > 0).map(t => money(t.amountCents, 'savings transfer')));
-  return {asOf,month,state,categories,cashCents:cash,reservedCents:reserved,availableCents:available,safeToPay:available !== null && available >= 0,missingEvidence:[...new Set(missing)],nextPayday,upcomingObligations:upcoming,incomeCents:income,spendingCents:spent,givingCents:giving,savingsCents:savings,forecast:forecast(state,month),debtTotalCents:debtTotal,utilizationPercent:utilization,provisional:missing.length > 0};
+  return {asOf,month,state,categories,cashCents:cash,reservedCents:reserved,availableCents:available,safeToPay:available !== null && available >= 0,missingEvidence:[...new Set(missing)],nextPayday,upcomingObligations:upcoming,incomeCents:income,spendingCents:spent,debtPaymentsCents:debtPayments,cashOutCents:cashOut,givingCents:giving,savingsCents:savings,forecast:forecast(state,month),debtTotalCents:debtTotal,utilizationPercent:utilization,provisional:missing.length > 0};
 }
 
 export interface Scenario { paycheckDeltaCents?:Cents; obligationChanges?:Record<string,Cents>; plannedChanges?:Record<string,Cents>; }

@@ -2,7 +2,7 @@
 export type DateOnly = string;
 export type Cents = number;
 export type EventStatus = 'pending' | 'posted' | 'reported' | 'authorized' | 'bank-cleared' | 'creditor-posted';
-export type TransactionKind = 'income' | 'expense' | 'transfer' | 'card-payment' | 'bnpl-payment' | 'refund' | 'giving';
+export type TransactionKind = 'income' | 'expense' | 'transfer' | 'card-payment' | 'bnpl-payment' | 'loan-payment' | 'refund' | 'giving';
 export interface Account { id:string; name:string; type:'checking'|'savings'|'cash'|'credit'|'loan'; balanceCents:Cents|null; balanceDate:DateOnly|null; balanceBasis?:'available'|'posted'; earmarkedCents?:Cents; openingBalanceCents?:Cents|null; currency:'USD'; providerId?:string; coverageStart?:DateOnly; coverageEnd?:DateOnly; complete:boolean; lastSync?:string; error?:string; creditLimitCents?:Cents|null; }
 export interface Split { categoryId:string; amountCents:Cents; }
 /** Signed account movement: inflow positive, outflow negative. */
@@ -20,5 +20,5 @@ export interface Settings { cashBufferCents?:Cents; essentialsAllowanceCents?:Ce
 export interface BudgetState { schemaVersion:1; accounts:Account[]; transactions:Transaction[]; categories:Category[]; budgetLines:BudgetLine[]; paychecks:Paycheck[]; obligations:Obligation[]; debts:Debt[]; creditScores:CreditScore[]; savingsGoals:SavingsGoal[]; rules:Rule[]; checklist:ChecklistItem[]; settings:Settings; }
 export interface MonthlyCategory { categoryId:string; name:string; plannedCents:Cents|null; actualCents:Cents; rolloverCents:Cents; remainingCents:Cents|null; }
 export interface ForecastMonth { month:string; incomeCents:Cents; obligationsCents:Cents; plannedCents:Cents; netCents:Cents; incomplete:boolean; }
-export interface Snapshot { asOf:DateOnly; month:string; state:BudgetState; categories:MonthlyCategory[]; cashCents:Cents|null; reservedCents:Cents; availableCents:Cents|null; safeToPay:boolean; missingEvidence:string[]; nextPayday:DateOnly|null; upcomingObligations:Obligation[]; incomeCents:Cents; spendingCents:Cents; givingCents:Cents; savingsCents:Cents; forecast:ForecastMonth[]; debtTotalCents:Cents|null; utilizationPercent:number|null; provisional:boolean; }
+export interface Snapshot { asOf:DateOnly; month:string; state:BudgetState; categories:MonthlyCategory[]; cashCents:Cents|null; reservedCents:Cents; availableCents:Cents|null; safeToPay:boolean; missingEvidence:string[]; nextPayday:DateOnly|null; upcomingObligations:Obligation[]; incomeCents:Cents; spendingCents:Cents; debtPaymentsCents:Cents; cashOutCents:Cents; givingCents:Cents; savingsCents:Cents; forecast:ForecastMonth[]; debtTotalCents:Cents|null; utilizationPercent:number|null; provisional:boolean; }
 export function emptyState():BudgetState { return {schemaVersion:1,accounts:[],transactions:[],categories:[],budgetLines:[],paychecks:[],obligations:[],debts:[],creditScores:[],savingsGoals:[],rules:[],checklist:[],settings:{budgetStart:'2026-10',staleAfterDays:3,incomeComplete:false,billsComplete:false,accountsComplete:false}}; }

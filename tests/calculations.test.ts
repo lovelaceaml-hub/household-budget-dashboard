@@ -27,6 +27,15 @@ test('safe cash reserves obligations, a cash buffer, and essentials without doub
   assert.equal(snap.forecast[0].netCents,30_000);
 });
 
+test('forecast counts the larger of each category plan and bills for that category', () => {
+  const s=state();
+  s.categories.push({id:'utilities',name:'Utilities',group:'needs',rollover:false});
+  s.budgetLines[0].plannedCents=30_000;
+  s.budgetLines.push({id:'utilities-line',month:'2026-10',categoryId:'utilities',plannedCents:0,rolloverCents:0});
+  s.obligations.push(obligation({id:'power',name:'Fictional Power',amountCents:10_000,categoryId:'utilities'}));
+  assert.equal(buildSnapshot(s,'2026-10','2026-10-05').forecast[0].netCents,10_000);
+});
+
 test('unknown and stale inputs never assert funded cash', () => {
   for (const mutate of [
     (s:BudgetState)=>{s.accounts[0].balanceCents=null;},
@@ -49,6 +58,7 @@ test('available balance includes pending hold, posted balance reserves it once',
   s.obligations=[];
   s.transactions=[tx({id:'pending',status:'pending',amountCents:-8_000,cashReflected:false,linkedObligationId:undefined})];
   assert.equal(buildSnapshot(s,'2026-10','2026-10-05').reservedCents,23_000);
+  assert.equal(buildSnapshot(s,'2026-10','2026-10-05').cashOutCents,0);
   s.accounts[0].balanceBasis='available';
   assert.equal(buildSnapshot(s,'2026-10','2026-10-05').reservedCents,15_000);
   s.transactions.push(tx({id:'posted',pendingId:'pending',status:'posted',amountCents:-8_000,cashReflected:true}));
@@ -73,6 +83,7 @@ test('accounting spending excludes transfers and repayments, nets refunds and co
     tx({id:'refund',kind:'refund',amountCents:2_000,categoryId:'housing'}),
     tx({id:'card',kind:'card-payment',amountCents:-8_000}),
     tx({id:'bnpl',kind:'bnpl-payment',amountCents:-3_000}),
+    tx({id:'loan',kind:'loan-payment',amountCents:-5_000}),
     tx({id:'transfer',kind:'transfer',amountCents:-4_000}),
     tx({id:'wage',kind:'income',amountCents:40_000,givingWithheldCents:4_000}),
   ];
@@ -82,6 +93,8 @@ test('accounting spending excludes transfers and repayments, nets refunds and co
   assert.equal(snap.categories[0].actualCents,6_000);
   assert.equal(snap.incomeCents,40_000);
   assert.equal(snap.givingCents,4_000);
+  assert.equal(snap.debtPaymentsCents,16_000);
+  assert.equal(snap.cashOutCents,24_000);
 });
 
 test('month-end, leap-year and annual recurrence keep their original anchor', () => {
@@ -115,6 +128,21 @@ test('savings transfers are progress, not spending or duplicate cash', () => {
   assert.equal(snap.cashCents,110_000);
   assert.equal(snap.spendingCents,0);
   assert.equal(snap.savingsCents,5_000);
+});
+
+test('autopay requires cash in its named funding account', () => {
+  const s=state();
+  s.accounts[0].balanceCents=10_000;
+  s.accounts.push(account({id:'savings',name:'Fictional Savings',type:'savings',balanceCents:100_000}));
+  s.obligations[0].autopay=true;
+  s.obligations[0].accountId='checking';
+  const snap=buildSnapshot(s,'2026-10','2026-10-05');
+  assert.equal(snap.cashCents,110_000);
+  assert.equal(snap.availableCents,null);
+  assert.equal(snap.safeToPay,false);
+  assert.match(snap.missingEvidence.join(' '),/insufficient cash for autopay/);
+  s.obligations[0].accountId=undefined;
+  assert.match(buildSnapshot(s,'2026-10','2026-10-05').missingEvidence.join(' '),/funding account missing/);
 });
 
 test('incomplete prior history cannot fund rollover', () => {
