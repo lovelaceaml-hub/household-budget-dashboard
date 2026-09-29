@@ -1,0 +1,318 @@
+{
+  "version": 1,
+  "measuredAt": "2026-09-29T17:49:11.553Z",
+  "pass": true,
+  "routes": [
+    {
+      "id": "primary-phone",
+      "kind": "dynamic",
+      "networkProfile": "mobile-fast-4g",
+      "lcpP75Ms": 920,
+      "inpP75Ms": 88,
+      "clsP75": 0,
+      "ttfbMs": 3.700000001117587,
+      "primaryDataP75Ms": 1375.7000000011176,
+      "initialJavaScriptBytes": 101313,
+      "initialTransferBytes": 106316,
+      "repeatVisit": {
+        "lcpP75Ms": 188,
+        "inpP75Ms": 16,
+        "clsP75": 0,
+        "ttfbMs": 1.199999999254942,
+        "primaryDataP75Ms": 697.0999999996275
+      }
+    },
+    {
+      "id": "primary-desktop",
+      "kind": "dynamic",
+      "networkProfile": "desktop",
+      "lcpP75Ms": 104,
+      "inpP75Ms": 88,
+      "clsP75": 0,
+      "ttfbMs": 1.200000001117587,
+      "primaryDataP75Ms": 542.6999999992549,
+      "initialJavaScriptBytes": 101313,
+      "initialTransferBytes": 106316,
+      "repeatVisit": {
+        "lcpP75Ms": 32,
+        "inpP75Ms": 16,
+        "clsP75": 0,
+        "ttfbMs": 1.5,
+        "primaryDataP75Ms": 532.7999999988824
+      }
+    }
+  ],
+  "load": {
+    "concurrentUsers": 1,
+    "errorCount": 0,
+    "p95Ms": 0.5459580000024289,
+    "baselineP95Ms": 5.848125000000437,
+    "slowdownRatio": 0.0933560756656857
+  },
+  "coldStart": {
+    "strategy": "measured-samples",
+    "evidence": "Four separate synthetic service processes started against new private temporary databases, timed from spawn through listening readiness.",
+    "measuredOn": "2026-09-29",
+    "evidenceFile": "docs/design/verification/cold-start.json",
+    "samplesMs": [
+      476.984958,
+      236.51658299999997,
+      240.62470799999994,
+      242.56162500000005
+    ]
+  },
+  "checks": [
+    {
+      "routeId": "primary-phone",
+      "metric": "lcpP75Ms",
+      "actual": 920,
+      "limit": 2500,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-phone",
+      "metric": "inpP75Ms",
+      "actual": 88,
+      "limit": 200,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-phone",
+      "metric": "clsP75",
+      "actual": 0,
+      "limit": 0.1,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-phone",
+      "metric": "dynamicTtfbP95Ms",
+      "actual": 3.700000001117587,
+      "limit": 800,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-phone",
+      "metric": "primaryDataP75Ms",
+      "actual": 1375.7000000011176,
+      "limit": 1500,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-phone",
+      "metric": "initialJavaScriptBytes",
+      "actual": 101313,
+      "limit": 307200,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-phone",
+      "metric": "initialTransferBytes",
+      "actual": 106316,
+      "limit": 2097152,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-phone",
+      "metric": "repeatLcpP75Ms",
+      "actual": 188,
+      "limit": 2500,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-phone",
+      "metric": "repeatInpP75Ms",
+      "actual": 16,
+      "limit": 200,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-phone",
+      "metric": "repeatClsP75",
+      "actual": 0,
+      "limit": 0.1,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-phone",
+      "metric": "repeatDynamicTtfbP95Ms",
+      "actual": 1.199999999254942,
+      "limit": 800,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-phone",
+      "metric": "repeatPrimaryDataP75Ms",
+      "actual": 697.0999999996275,
+      "limit": 1500,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-desktop",
+      "metric": "lcpP75Ms",
+      "actual": 104,
+      "limit": 2500,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-desktop",
+      "metric": "inpP75Ms",
+      "actual": 88,
+      "limit": 200,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-desktop",
+      "metric": "clsP75",
+      "actual": 0,
+      "limit": 0.1,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-desktop",
+      "metric": "dynamicTtfbP95Ms",
+      "actual": 1.200000001117587,
+      "limit": 800,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-desktop",
+      "metric": "primaryDataP75Ms",
+      "actual": 542.6999999992549,
+      "limit": 1500,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-desktop",
+      "metric": "initialJavaScriptBytes",
+      "actual": 101313,
+      "limit": 307200,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-desktop",
+      "metric": "initialTransferBytes",
+      "actual": 106316,
+      "limit": 2097152,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-desktop",
+      "metric": "repeatLcpP75Ms",
+      "actual": 32,
+      "limit": 2500,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-desktop",
+      "metric": "repeatInpP75Ms",
+      "actual": 16,
+      "limit": 200,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-desktop",
+      "metric": "repeatClsP75",
+      "actual": 0,
+      "limit": 0.1,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-desktop",
+      "metric": "repeatDynamicTtfbP95Ms",
+      "actual": 1.5,
+      "limit": 800,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "primary-desktop",
+      "metric": "repeatPrimaryDataP75Ms",
+      "actual": 532.7999999988824,
+      "limit": 1500,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "load",
+      "metric": "errorCount",
+      "actual": 0,
+      "limit": 0,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "load",
+      "metric": "loadP95Ms",
+      "actual": 0.5459580000024289,
+      "limit": 1200,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "load",
+      "metric": "slowdownRatio",
+      "actual": 0.0933560756656857,
+      "limit": 2,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    },
+    {
+      "routeId": "cold-start",
+      "metric": "coldStartP95Ms",
+      "actual": 476.984958,
+      "limit": 1500,
+      "comparison": "<=",
+      "pass": true,
+      "exception": null
+    }
+  ]
+}

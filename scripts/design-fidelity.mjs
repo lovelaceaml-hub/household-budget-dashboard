@@ -352,8 +352,8 @@ async function fetchReady(url) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 1_500);
   try {
-    const response = await fetch(url, { signal: controller.signal });
-    return response.ok;
+    const response = await fetch(new URL('/api/health',url), { signal: controller.signal });
+    return response.ok && (await response.json()).service === 'household-budget-dashboard';
   } catch {
     return false;
   } finally {

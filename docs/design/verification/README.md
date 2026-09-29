@@ -6,7 +6,7 @@ The reference target covers the primary screen at 1440 x 900 and 390 x 844, the 
 
 ## Run the checker
 
-The project root `package.json` needs these script entries and development dependencies:
+The project root `package.json` contains these script entries and development dependencies:
 
 ```json
 {
@@ -29,4 +29,4 @@ The target routes use `fixture=money-desk-v1` and the `state` values `action`, `
 
 The script uses Playwright's bundled browser when available. To use the installed Chrome executable on this Mac, set `BUDGET_TEST_CHROME` to `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` before running `design:verify`.
 
-Verification has not run because the integrated app target is not ready. Therefore there is no fidelity pass claim. After the implementation starts, run `design:verify`, inspect the generated local comparison gallery, and run `design:review`. The script requires the approved manifest and images to be committed and clean before verification.
+Verification ran against the isolated production build on port 4321. All seven frozen cases pass below one percent. The generated comparison gallery is local under test-results/design-fidelity; measured evidence is summarized in docs/UI-QUALITY-REPORT.md. The readiness probe uses the non-sensitive /api/health identity because private application routes require a browser session. The script requires the approved manifest and images to be committed and clean before verification.

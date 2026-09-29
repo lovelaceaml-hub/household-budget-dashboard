@@ -10,3 +10,5 @@ coverage/
 .runtime/
 docs/runs/
 private/
+
+test-results/

@@ -48,3 +48,13 @@ Duplicates/pending transitions/transfers/card and BNPL payments/refunds/giving/p
 - Material deviations return to Anthony; non-material accessibility fixes allowed.
 
 - 2026-09-29: Prototype approval received. Production UI lanes authorized. Backend reports49 tests and zero dependency audit findings. Real private snapshot restored in memory with matching state hash and active data unchanged.
+
+- 2026-09-29: Root exported the private October starting workbook from the validated runtime after synthetic ten-sheet rendering and scenario recalculation checks. Ten-sheet readback succeeded with no error values, and incomplete cash remained null/provisional. Actual encrypted snapshot restore verified in memory; active state unchanged. The empty test recovery artifact was removed after verifying it held no records. Four production UI lanes launched after approval.
+
+- 2026-09-29: All production panels integrated into the real React build. Fifty fictional backend tests pass; isolated phone primary journey completed with no browser errors or overflow. Formal seven-state fidelity, accessibility, performance, private installation and final review remain in progress.
+
+- 2026-09-29: Root installed the separate user LaunchAgent and verified the real local app at port4317. Authenticated October home loaded without errors or fixture data; financial state hash unchanged. Provisional cash protections retained and automatic encrypted backup reported saved. No live financial screenshots captured.
+
+- 2026-09-29: Anthony confirmed the working dashboard matches the desired direction: "Yes, keep this direction". No material design changes requested.
+
+- 2026-09-29: Seven frozen-reference comparisons pass without replacing references; all eight screens pass automated accessibility checks and phone fit. Synthetic browser journey preserved categorization and paycheck allocations after reload and downloaded Excel. Production-build performance passes after removing startup layout shift. One-user load reflects the Mac-only audience; no 50-user or real field-metric claim.

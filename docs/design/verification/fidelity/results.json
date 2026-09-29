@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "direction": {
+    "id": "money-desk-v1",
+    "status": "approved",
+    "approvedBy": "Anthony",
+    "approvedOn": "2026-09-29",
+    "approvalRevision": 1,
+    "approvalNote": "Approve and build this design"
+  },
+  "manifestSha256": "0dc205fa32445d04a1fa9bebf7ba4bea8fc594587c47d1ebc4b401d6193aa8fa",
+  "referenceCommit": "f5b8e01c1d4a65eaab461224bc82a15bbbb51cc5",
+  "verifiedAt": "2026-09-29T17:46:39.751Z",
+  "targetBaseURL": "http://127.0.0.1:4321/",
+  "pass": true,
+  "cases": [
+    {
+      "id": "primary-desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "referenceFile": "primary-desktop.png",
+      "referencePath": "/Users/anthony/Projects/household-budget-dashboard/tests/design-fidelity/approved/primary-desktop.png",
+      "actualFile": "primary-desktop-actual.png",
+      "diffFile": "primary-desktop-diff.png",
+      "dimensionsMatch": true,
+      "mismatchPixels": 5,
+      "totalPixels": 1296000,
+      "mismatchRatio": 0.000003858024691358025,
+      "maxDiffPixelRatio": 0.01,
+      "pass": true,
+      "masks": []
+    },
+    {
+      "id": "primary-phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "referenceFile": "primary-phone.png",
+      "referencePath": "/Users/anthony/Projects/household-budget-dashboard/tests/design-fidelity/approved/primary-phone.png",
+      "actualFile": "primary-phone-actual.png",
+      "diffFile": "primary-phone-diff.png",
+      "dimensionsMatch": true,
+      "mismatchPixels": 0,
+      "totalPixels": 329160,
+      "mismatchRatio": 0,
+      "maxDiffPixelRatio": 0.01,
+      "pass": true,
+      "masks": []
+    },
+    {
+      "id": "decisive-action-phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "referenceFile": "decisive-action-phone.png",
+      "referencePath": "/Users/anthony/Projects/household-budget-dashboard/tests/design-fidelity/approved/decisive-action-phone.png",
+      "actualFile": "decisive-action-phone-actual.png",
+      "diffFile": "decisive-action-phone-diff.png",
+      "dimensionsMatch": true,
+      "mismatchPixels": 8,
+      "totalPixels": 329160,
+      "mismatchRatio": 0.00002430428970713331,
+      "maxDiffPixelRatio": 0.01,
+      "pass": true,
+      "masks": []
+    },
+    {
+      "id": "empty-phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "referenceFile": "empty-phone.png",
+      "referencePath": "/Users/anthony/Projects/household-budget-dashboard/tests/design-fidelity/approved/empty-phone.png",
+      "actualFile": "empty-phone-actual.png",
+      "diffFile": "empty-phone-diff.png",
+      "dimensionsMatch": true,
+      "mismatchPixels": 0,
+      "totalPixels": 329160,
+      "mismatchRatio": 0,
+      "maxDiffPixelRatio": 0.01,
+      "pass": true,
+      "masks": []
+    },
+    {
+      "id": "loading-phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "referenceFile": "loading-phone.png",
+      "referencePath": "/Users/anthony/Projects/household-budget-dashboard/tests/design-fidelity/approved/loading-phone.png",
+      "actualFile": "loading-phone-actual.png",
+      "diffFile": "loading-phone-diff.png",
+      "dimensionsMatch": true,
+      "mismatchPixels": 0,
+      "totalPixels": 329160,
+      "mismatchRatio": 0,
+      "maxDiffPixelRatio": 0.01,
+      "pass": true,
+      "masks": []
+    },
+    {
+      "id": "error-phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "referenceFile": "error-phone.png",
+      "referencePath": "/Users/anthony/Projects/household-budget-dashboard/tests/design-fidelity/approved/error-phone.png",
+      "actualFile": "error-phone-actual.png",
+      "diffFile": "error-phone-diff.png",
+      "dimensionsMatch": true,
+      "mismatchPixels": 0,
+      "totalPixels": 329160,
+      "mismatchRatio": 0,
+      "maxDiffPixelRatio": 0.01,
+      "pass": true,
+      "masks": []
+    },
+    {
+      "id": "success-phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "referenceFile": "success-phone.png",
+      "referencePath": "/Users/anthony/Projects/household-budget-dashboard/tests/design-fidelity/approved/success-phone.png",
+      "actualFile": "success-phone-actual.png",
+      "diffFile": "success-phone-diff.png",
+      "dimensionsMatch": true,
+      "mismatchPixels": 0,
+      "totalPixels": 329160,
+      "mismatchRatio": 0,
+      "maxDiffPixelRatio": 0.01,
+      "pass": true,
+      "masks": []
+    }
+  ]
+}

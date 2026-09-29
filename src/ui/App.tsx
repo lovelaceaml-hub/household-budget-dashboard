@@ -28,8 +28,8 @@ function StateScreen({kind,navigate}:{kind:string;navigate:(v:View)=>void}){cons
 export default function App(){
   const params=new URLSearchParams(location.search);
   const fixtureMode=['money-desk-v1','approved'].includes(params.get('fixture')??'');
-  const [state,setState]=useState<BudgetState|null>(null);
-  const [snapshot,setSnapshot]=useState<Snapshot|null>(null);
+  const [state,setState]=useState<BudgetState|null>(()=>fixtureMode?approvedFixture():null);
+  const [snapshot,setSnapshot]=useState<Snapshot|null>(()=>fixtureMode?buildSnapshot(approvedFixture(),'2026-10','2026-10-06'):null);
   const [revision,setRevision]=useState(0);
   const [month,setMonth]=useState(fixtureMode?'2026-10':localToday().slice(0,7));
   const [asOf,setAsOf]=useState(fixtureMode?'2026-10-06':localToday());

@@ -8,8 +8,8 @@ One private place to plan paychecks, track monthly spending, manage obligations,
 - [Current handoff](docs/HANDOFF.md)
 - [Data and API contract](docs/INTERFACES.md)
 
-Run `npm install`, `npm test`, and `npm start` with Node 24 or newer. Use `scripts/Start Household Budget.command` on this Mac after installation. The app binds only to 127.0.0.1:4317. An occupied port fails without terminating another app.
+The installed Mac LaunchAgent keeps the local app running after the launcher window closes and starts it at login. Use [Start Household Budget](scripts/Start%20Household%20Budget.command) to open it. Development checks use Node 24: `npm run build`, `npm test`, and `npm run ui:verify`. The app binds only to 127.0.0.1:4317. An occupied port fails without terminating another app.
 
 The active SQLite database lives in the user's Library/Application Support/Household Budget Dashboard folder. It is never stored in this repository. Runtime config.json in that folder can contain an existing approved private Drive folder as privateOutputDir. Exported workbooks and encrypted backups go there. Secrets live in macOS Keychain. No bank connection exists until the user explicitly enters a setup token locally.
 
-Source and examples are fictional. Do not commit real financial records, screenshots, exports, credentials or local runtime configuration. Production visual interface awaits explicit prototype approval.
+Source and examples are fictional. Do not commit real financial records, screenshots, exports, credentials or local runtime configuration. The production React interface implements the approved Money Desk target. [Verification evidence](docs/UI-QUALITY-REPORT.md) records visual, accessibility, functional, performance and workbook checks.

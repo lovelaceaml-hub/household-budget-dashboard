@@ -1,0 +1,51 @@
+{
+  "fixtureOnly": true,
+  "views": [
+    {
+      "view": "today",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "transactions",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "budget",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "bills",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "debt",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "savings",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "review",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "connections",
+      "overflow": false,
+      "violations": []
+    }
+  ],
+  "journey": [
+    "Categories persisted; paycheck bill links persisted without marking bills paid",
+    "Editable XLSX downloaded through authenticated API",
+    "Reload retained categorization; keyboard focus is visible"
+  ],
+  "pageErrors": []
+}

@@ -1,6 +1,8 @@
 # Household Budget Dashboard
 
-Open the [local dashboard](http://127.0.0.1:4317) after starting the Mac launcher. If another app occupies port 4317, the launcher leaves it alone and reports the conflict.
+Open the [local dashboard](http://127.0.0.1:4317) using the Mac launcher. The installed local service starts at login and stays running when its launcher window closes. If another app occupies port 4317, the launcher leaves it alone and reports the conflict.
+
+Use the sidebar on a wide window or the bottom tabs and More on a narrow window. The month defaults to October 2026 until that month begins. Choose Month for historical periods and As of for the observation date.
 
 ## Financial records
 
@@ -25,3 +27,13 @@ The dashboard is the master record. A dated Excel workbook is an editable snapsh
 Private storage must be configured before exporting or backing up. Backups are transactionally consistent encrypted logical SQLite snapshots, created in memory without plaintext temporary database files. They include financial state, revision and non-secret sync metadata. The encryption key stays in Keychain, outside the backup. Restore checks the checksum, encryption, schema and full state, then preserves an encrypted recovery backup before replacement. Restore cannot reconnect a bank without its Keychain credentials.
 
 Keep access to the Mac Keychain when migrating machines. A backup without its encryption key cannot be decrypted. No payments, cancellations, disputes or purchases are performed by this app.
+
+## Daily workflow
+
+1. Review Today for missing evidence and the next action. In Connections, expand Accounts and balance evidence to update dated balances and coverage. Expand Planning settings for the cash buffer and essentials allowance; blank stays unknown.
+2. Review purchases in Transactions. Principal repayments and transfers stay in the detailed editor with their original status. Use Import CSV to preview a file before committing it. Rules can suggest categories; recurring suggestions become unconfirmed obligations only after you explicitly add them.
+3. In Budget / Paychecks, select the needs a paycheck should cover, then Save allocation. A known estimate may be planned provisionally, but the app does not treat the bill as paid or safe-to-pay. Use Monthly budget for editable category plans and 12 month outlook and what-if to compare isolated changes.
+4. Manage due dates, installments and renewals in Bills + Subscriptions + BNPL; record ownership and source dates in Debt / Credit; maintain savings targets in Savings. Authorized-user cards are tracked separately from household debt liability.
+5. In Review + Export, export the current editable workbook or create an encrypted backup. Restoring requires selecting an existing verified backup and checking the replacement confirmation. The current dashboard is backed up before replacement.
+
+If a save says the budget changed, your edits remain visible. Choose Discard edits and load latest to recover, then reapply the intended change. The current app is a single-household workspace; separate tabs can conflict.
