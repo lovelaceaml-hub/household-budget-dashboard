@@ -1,0 +1,32 @@
+{
+  "fixtureId": "money-desk-october-2026-fictional-v1",
+  "fictional": true,
+  "today": "2026-10-06",
+  "month": "2026-10",
+  "currency": "USD",
+  "cashCents": 246000,
+  "protectedCents": 154000,
+  "paycheck": { "date": "2026-10-09", "amountCents": 184000, "confirmed": false },
+  "monthlyBudget": { "plannedCents": 320000, "recordedCents": 117800 },
+  "source": { "name": "SimpleFIN sample feed", "lastSync": "2026-10-06T08:12:00", "state": "fresh", "simulated": true },
+  "transactions": [
+    { "id": "tx-1", "date": "2026-10-05", "merchant": "Market groceries", "amountCents": -8240, "category": null, "suggested": "Groceries" },
+    { "id": "tx-2", "date": "2026-10-04", "merchant": "Bus pass", "amountCents": -3600, "category": null, "suggested": "Transport" },
+    { "id": "tx-3", "date": "2026-10-03", "merchant": "Corner pharmacy", "amountCents": -2460, "category": null, "suggested": "Health" }
+  ],
+  "obligations": [
+    { "id": "rent", "name": "Rent", "kind": "Bill", "due": "2026-10-10", "amountCents": 120000, "status": "scheduled", "funded": false },
+    { "id": "power", "name": "Power", "kind": "Bill", "due": "2026-10-13", "amountCents": 14000, "status": "estimated", "funded": false },
+    { "id": "stream", "name": "Movie streaming", "kind": "Subscription", "due": "2026-10-17", "amountCents": 1399, "status": "renews", "funded": false },
+    { "id": "bnpl", "name": "Desk chair installment", "kind": "BNPL", "due": "2026-10-21", "amountCents": 5000, "status": "installment 2 of 4", "funded": false }
+  ],
+  "debts": [
+    { "id": "card", "name": "Sample credit card", "balanceCents": 240000, "aprPercent": 19.9, "minimumCents": 6500, "observed": "2026-10-05", "status": "Source dated" },
+    { "id": "loan", "name": "Sample personal loan", "balanceCents": 510000, "aprPercent": 8.5, "minimumCents": 17500, "observed": "2026-10-01", "status": "Source dated" }
+  ],
+  "goals": [
+    { "id": "emergency", "name": "Emergency cushion", "savedCents": 82000, "targetCents": 300000 },
+    { "id": "car", "name": "Car maintenance", "savedCents": 24000, "targetCents": 100000 }
+  ],
+  "completeness": { "incomeConfirmed": false, "billListConfirmed": false }
+}
