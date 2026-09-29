@@ -14,8 +14,8 @@ export default function Review(p:PanelProps){
   const txs=state.transactions.filter(t=>t.date.slice(0,7)===month&&t.kind==='expense');
   const reviewed=txs.length>0&&txs.every(t=>t.categoryId||t.splits?.length);
   const paycheck=state.paychecks.find(x=>x.date===snapshot.nextPayday);
-  const allocation=(paycheck?.allocations??[]).reduce((n,a)=>n+a.amountCents,0)||(fixtureMode?state.obligations.filter(o=>o.id==='rent'||o.id==='power').reduce((n,o)=>n+(o.amountCents??0),0):0);
-  const saved=!!paycheck?.allocations.length;
+  const allocation=[...(paycheck?.allocations??[]),...(paycheck?.obligationAllocations??[])].reduce((n,a)=>n+a.amountCents,0)||(fixtureMode?state.obligations.filter(o=>o.id==='rent'||o.id==='power').reduce((n,o)=>n+(o.amountCents??0),0):0);
+  const saved=!!(paycheck?.allocations.length||paycheck?.obligationAllocations?.length);
   const plan=state.budgetLines.filter(x=>x.month===month);
   const planned=plan.some(x=>x.plannedCents===null)?null:plan.reduce((n,x)=>n+(x.plannedCents??0),0);
   const remaining=planned===null?null:planned-snapshot.spendingCents;
