@@ -6,7 +6,8 @@ const DAY = 86_400_000;
 const MAX_BODY = 8_000_000;
 const MAX_ATTEMPTS = 24;
 const COOLDOWN = 15 * 60_000;
-const MAX_WINDOW = 90;
+// Bridge currently recommends at most 45 days, below its published 90-day ceiling.
+const MAX_WINDOW = 45;
 const OVERLAP = 5;
 const PROVIDER_ACCOUNT_ERROR = 'SimpleFIN needs attention. Previous balance and transactions were kept.';
 const ACCOUNT_TYPE_ERROR = 'Confirm this account type before including it in available cash.';
@@ -128,7 +129,7 @@ function safeProviderErrors(payload: Record<string, unknown>): { global: string[
     const err = object(item);
     if (validId(err.account_id)) byAccount.add(err.account_id);
     else if (validId(err.conn_id)) byConnection.add(err.conn_id);
-    else global.push('SimpleFIN reported an account connection error.');
+    else global.push(err.code === 'gen.api' ? 'SimpleFIN rejected the app data request. Existing data was kept.' : err.code === 'gen.auth' ? 'SimpleFIN access needs reauthorization. Existing data was kept.' : 'SimpleFIN reported an account connection error.');
   }
   if (Array.isArray(payload.errors) && payload.errors.length) global.push('SimpleFIN reported an account connection error.');
   return { global, byAccount, byConnection };
@@ -173,7 +174,7 @@ export function createSyncService(deps: SyncDependencies) {
   async function request(access: string, start: string, end: string, accountId?: string): Promise<Record<string, unknown>> {
     const { url, authorization } = accountUrl(access);
     url.searchParams.set('start-date', String(Date.parse(start + 'T00:00:00Z') / 1000));
-    url.searchParams.set('end-date', String(Date.parse(end + 'T00:00:00Z') / 1000));
+    url.searchParams.set('end-date', String(Math.floor(Date.parse(end) / 1000)));
     url.searchParams.set('pending', '1');
     url.searchParams.set('version', '2');
     if (accountId) url.searchParams.set('account', accountId);
@@ -232,7 +233,8 @@ export function createSyncService(deps: SyncDependencies) {
       const matching = target ? existing.find(a => a.providerId?.endsWith(':' + target)) : undefined;
       const earliestCursor = existing.map(a=>meta.cursorByAccount[a.id]).filter(Boolean).sort()[0];
       const start = startFor(matching ? meta.cursorByAccount[matching.id] : earliestCursor, today);
-      const end = new Date(Date.parse(today + 'T00:00:00Z') + DAY).toISOString().slice(0, 10);
+      // Never ask for a future end date: Bridge rejects the entire request.
+      const end = timestamp.toISOString();
       try {
         const payload = await request(access, start, end, target);
         const providerErrors = safeProviderErrors(payload);

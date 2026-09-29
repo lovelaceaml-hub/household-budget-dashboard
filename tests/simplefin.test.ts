@@ -37,7 +37,7 @@ test('imports once, persists cursor with state, and bounds date window', async (
   assert.equal(h.meta().cursorByAccount[h.state().accounts[0].id], '2026-10-10');
   assert.equal(urls[0].username, '');
   const span = Number(urls[0].searchParams.get('end-date')) - Number(urls[0].searchParams.get('start-date'));
-  assert.equal(span, 90 * 86400);
+  assert.ok(span > 44 * 86400 && span <= 45 * 86400);
   assert.equal((await h.service().dailySync()).status, 'skipped');
   assert.equal((await h.service().manualRefresh()).status, 'skipped');
 });
@@ -208,3 +208,28 @@ test('review: long interruption cannot claim continuous history',async()=>{const
 test('review: manual provider duplicates require review and original evidence survives subsequent sync',async()=>{const h=harness(async()=>response());await h.service().startupCatchup();const incoming=h.state().transactions[0];h.state().transactions=[];h.state().transactions.push({...incoming,id:'manual-evidence',source:'manual',sourceKey:undefined,status:'reported',kind:'loan-payment'});h.setMeta({...h.meta(),lastAttempt:'2026-10-09T12:00:00.000Z'});await h.service().manualRefresh();assert.equal(h.state().transactions.length,2);assert.equal(h.state().transactions.find(t=>t.source==='simplefin')!.pendingId,'review-required');});
 test('review: oversized provider stream is cancelled before full buffering',async()=>{let cancelled=false,pulls=0;const h=harness(async()=>new Response(new ReadableStream({pull(c){pulls++;c.enqueue(new Uint8Array(2_000_001));},cancel(){cancelled=true;}})));const result=await h.service().startupCatchup();assert.equal(result.status,'error');assert.equal(cancelled,true);assert.ok(pulls<=5);assert.equal(h.state().transactions.length,0);});
 test('review: delayed pending provider replay cannot downgrade a posted record',async()=>{let pending=false;const h=harness(async()=>{const a=fixture();if(pending)a.transactions=[{...a.transactions[0],posted:0,pending:true,transacted_at:1780000000} as typeof a.transactions[number]];return response([a]);});await h.service().startupCatchup();const id=h.state().transactions[0].id;h.state().transactions[0].kind='loan-payment';pending=true;h.setMeta({...h.meta(),lastAttempt:'2026-10-09T12:00:00.000Z'});await h.service().manualRefresh();assert.equal(h.state().transactions.length,1);assert.equal(h.state().transactions[0].id,id);assert.equal(h.state().transactions[0].status,'posted');assert.equal(h.state().transactions[0].kind,'loan-payment');});
+
+
+test('Bridge request ends at the current instant, never a future midnight', async () => {
+  let captured: URL | undefined;
+  const h = harness(async input => {
+    captured = new URL(String(input));
+    const end = Number(captured.searchParams.get('end-date'));
+    const span = end - Number(captured.searchParams.get('start-date'));
+    return end > Date.parse(day) / 1000 || span > 45 * 86400
+      ? response([], [{code:'gen.api',msg:'Requested date range exceeds the recommended window'}])
+      : response();
+  });
+  const result = await h.service().startupCatchup();
+  assert.equal(result.status, 'synced');
+  assert.equal(Number(captured!.searchParams.get('end-date')), Math.floor(Date.parse(day) / 1000));
+  assert.ok(Number(captured!.searchParams.get('end-date')) - Number(captured!.searchParams.get('start-date')) <= 45 * 86400);
+  assert.equal(h.state().accounts.length, 1);
+});
+
+test('API request failures are not mislabeled as bank connection failures', async () => {
+  const h = harness(async () => response([], [{code:'gen.api',msg:'PRIVATE PROVIDER MESSAGE'}]));
+  const result = await h.service().startupCatchup();
+  assert.match(result.errors[0], /app data request/);
+  assert.ok(!result.errors.join(' ').includes('PRIVATE PROVIDER MESSAGE'));
+});

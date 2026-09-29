@@ -49,3 +49,7 @@ Link a received paycheck to its matching income transaction in Manage paychecks.
 Review includes editable weekly and monthly checklists. Marking a task records the chosen snapshot date. A new period requires a new completion. Undo is unavailable after newer records arrive or an import commits, protecting those records from an older edit.
 
 Export saves the workbook in the configured private output folder. **Show saved file in Finder** reveals that original. **Download a browser copy** is a separate choice and follows the browser's download destination.
+
+### Initial bank history
+
+SimpleFIN imports up to45 days per request with a five-day overlap on later syncs. Older gaps need CSV or manual records before confirming history completeness. A saved connection does not confirm account types or transaction categories; review those before relying on budget totals.
