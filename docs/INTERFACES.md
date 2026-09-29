@@ -13,3 +13,17 @@ SimpleFIN contract: createSyncService dependencies loadState, saveState, loadSyn
 No production UI until explicit approved visual target. Excel consumes Snapshot. Database backing up uses SQLite backup into a clean destination, never live file copying. No real data in repo or tests.
 
 Defaults: month-end recurrence clamps to last calendar day, February 29 to February 28; no weekend shifts. Available balances already include pending holds; posted balances reserve unmatched pending outflows. Earmarked funds excluded from safe cash. Per-account period completeness and stale balances block safe-to-pay. Ambiguous transaction matching requires review. Backup encryption uses Keychain key, never persists plaintext snapshots; restore checks integrity/schema and preserves recovery backup. Fixed port occupation fails without killing another process.
+
+## Integrated protected API
+
+All API requests require the local browser session; write requests also need exact Origin, application/json and X-Budget-CSRF. GET /api/session returns csrf. GET /api/state returns {state,revision}; PUT /api/state takes the same shape and rejects stale revision with 409. GET /api/snapshot?month=YYYY-MM&asOf=YYYY-MM-DD returns shared Snapshot. Snapshot has consumption spendingCents, financing debtPaymentsCents and cashOutCents; loan-payment is an explicit transaction kind.
+
+POST /api/import/preview takes {csv,options:{accountId,sourceId,mapping:{date,description,amount|debit+credit,...},dateFormat?}} and returns {id,preview,revision}. POST /api/import/resolve takes {id,sourceKey,resolution:{action:'import'|'skip'|'replace-pending',pendingId?}}. POST /api/import/commit takes {id,selectedSourceKeys?}. Previews are retained on server for 30 minutes, never trusted from client, and expire after a state revision change.
+
+POST /api/simplefin/connect takes {token}, claims only on that explicit action, and returns connected status without credential. POST /api/simplefin/refresh and /disconnect take {}. GET /api/status exposes safe sync metadata, backup status, outputConfigured and budgetStart. No actual account access in tests.
+
+POST /api/export takes {month,asOf?}, writes dated XLSX to configured private output folder, returns {path,name,asOf}. POST /api/backup takes {}. POST /api/restore takes {path,confirm:true}; it validates the manifest/checksum/encryption/schema/full state and preserves encrypted recovery before atomic replacement. Restored revision is greater than both current and archived revision. A missing output folder returns a recoverable configuration error.
+
+Runtime config.json contains only privateOutputDir (existing absolute approved directory) and stays outside source. Startup/hourly catch-up performs one successful encrypted backup per day after storage is configured. Logical SQLite snapshot is captured in an immediate transaction in memory because the Node native backup API requires a plaintext destination. Keychain key never joins the archive. Restore retains non-secret sync counters/cursors, never credentials.
+
+Financial dates use local calendar ISO strings; amounts integer cents, nullable where unknown. Pending/reported/authorized spending is not posted consumption. Cash reserves still include unreflected outgoing payments; unresolved pending/posting matches block safe-to-pay. Autopay checks its explicit account independently. Cash buffer and essentials allowance are explicit settings. Unknown category plans stay null. Sources can carry sourceDate/sourceNote on obligations and debts.
