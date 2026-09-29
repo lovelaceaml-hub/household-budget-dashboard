@@ -1,10 +1,9 @@
 {
-  "samplesMs": [
-    343.17195899999996,
-    226.14600000000002,
-    244.263375,
-    248.005042
-  ],
   "measuredOn": "2026-09-29",
-  "evidence": "Four separate corrected synthetic service processes, fresh temporary databases, timed from spawn to readiness."
+  "samplesMs": [
+    415.907125,
+    271.37812499999995,
+    259.52537499999994,
+    247.42641700000001
+  ]
 }

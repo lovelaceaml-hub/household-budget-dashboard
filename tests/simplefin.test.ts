@@ -233,3 +233,11 @@ test('API request failures are not mislabeled as bank connection failures', asyn
   assert.match(result.errors[0], /app data request/);
   assert.ok(!result.errors.join(' ').includes('PRIVATE PROVIDER MESSAGE'));
 });
+
+test('saved rules apply to new bank movements and explicit reviews survive refresh',async()=>{
+ const h=harness(async()=>response());h.state().categories=[{id:'food',name:'Food',group:'needs',rollover:false}];
+ const description=fixture().transactions[0].description;h.state().rules=[{id:'r',contains:description,categoryId:'food',kind:'giving'}];
+ await h.service().startupCatchup();assert.equal(h.state().transactions[0].categoryId,'food');assert.equal(h.state().transactions[0].kind,'giving');assert.equal(h.state().transactions[0].classificationReviewed,false);assert.equal(h.state().accounts[0].typeConfirmed,false);
+ h.state().transactions[0].classificationReviewed=true;h.state().accounts[0].type='savings';h.state().accounts[0].typeConfirmed=true;h.state().accounts[0].error=undefined;
+ h.setMeta({...h.meta(),lastAttempt:'2026-10-09T12:00:00.000Z'});await h.service().manualRefresh();assert.equal(h.state().transactions[0].classificationReviewed,true);assert.equal(h.state().accounts[0].type,'savings');assert.equal(h.state().accounts[0].typeConfirmed,true);assert.equal(h.state().accounts[0].complete,false);assert.equal(h.state().accounts[0].error,undefined);
+});

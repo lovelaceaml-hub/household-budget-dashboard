@@ -1,3 +1,4 @@
+import {accountTypeKnown,needsMovementReview} from '../shared/enhancements.js';
 import {occurrencesBetween,daysInMonth} from '../shared/calculations.js';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
@@ -146,10 +147,10 @@ export async function createWorkbook(snapshot: Snapshot): Promise<Buffer> {
   }
   addRow(budget,['Overall monthly plan','Includes verified rollover',money(snapshot.plannedCents),money(snapshot.spendingCents),0,money(snapshot.remainingCents),'Includes uncategorized spending']);
   finish(budget, [3, 4, 5, 6]);
-  const tx = setup(book, 'Transactions', 'Transactions', snapshot, ['Date', 'Account', 'Description', 'Movement', 'Kind', 'Status', 'Category', 'Source', 'Cash reflected', 'Coverage start', 'Coverage end', 'Account complete','Cash treatment confirmed','Original movement evidence']);
+  const tx = setup(book, 'Transactions', 'Transactions', snapshot, ['Date', 'Account', 'Description', 'Movement', 'Kind', 'Status', 'Category', 'Source', 'Cash reflected', 'Coverage start', 'Coverage end', 'Account complete','Cash treatment confirmed','Original movement evidence','Classification reviewed','Account type']);
   for (const item of snapshot.state.transactions) {
     const account = snapshot.state.accounts.find(a => a.id === item.accountId);
-    addRow(tx, [item.date, account?.name ?? UNKNOWN, item.description, money(item.amountCents), item.kind, item.status, snapshot.state.categories.find(c => c.id === item.categoryId)?.name ?? UNKNOWN, item.source, yesNo(item.cashReflected), date(account?.coverageStart), date(account?.coverageEnd), account ? yesNo(account.complete) : UNKNOWN,yesNo(item.cashTreatmentConfirmed!==false),(item.originalEvidence??[]).map(e=>`${e.date}: ${e.source} ${e.status}, ${e.description}`).join('; ')]);
+    addRow(tx, [item.date, account?.name ?? UNKNOWN, item.description, money(item.amountCents), item.kind, item.status, snapshot.state.categories.find(c => c.id === item.categoryId)?.name ?? UNKNOWN, item.source, yesNo(item.cashReflected), date(account?.coverageStart), date(account?.coverageEnd), account ? yesNo(account.complete) : UNKNOWN,yesNo(item.cashTreatmentConfirmed!==false),(item.originalEvidence??[]).map(e=>`${e.date}: ${e.source} ${e.status}, ${e.description}`).join('; '),yesNo(!needsMovementReview(item)),account&&accountTypeKnown(account)?account.type:'Unconfirmed']);
   }
   finish(tx, [4]);
   const paychecks = setup(book, 'Paychecks', 'Paycheck plan', snapshot, ['Date', 'Net', 'Confirmed', 'Received', 'Giving withheld', 'Allocated', 'Unallocated', 'Allocations']);
@@ -188,7 +189,7 @@ export async function createWorkbook(snapshot: Snapshot): Promise<Buffer> {
   addRow(assumptions, ['Scenario available cash', snapshot.availableCents == null ? UNKNOWN : { formula: 'B9+B7-B8', result: snapshot.availableCents / 100 }, snapshot.asOf, snapshot.availableCents == null ? 'Unknown baseline' : 'Isolated what-if', null]);
   assumptions.getCell('B7').font = { color: { argb: BLUE }, bold: true };
   assumptions.getCell('B8').font = { color: { argb: BLUE }, bold: true };
-  for (const account of snapshot.state.accounts) addRow(assumptions, [`Account: ${account.name}`, money(account.balanceCents), date(account.balanceDate), `${account.complete ? 'Complete' : 'Partial'}; coverage ${date(account.coverageStart)} to ${date(account.coverageEnd)}; ${account.error ? `Error: ${account.error}` : 'No reported error'}`, null]);
+  for (const account of snapshot.state.accounts) addRow(assumptions, [`Account: ${account.name}`, money(account.balanceCents), date(account.balanceDate), `${accountTypeKnown(account)?account.type:'Type unconfirmed'}; ${account.complete ? 'Complete' : 'Partial'}; coverage ${date(account.coverageStart)} to ${date(account.coverageEnd)}; ${account.error ? `Error: ${account.error}` : 'No reported error'}`, null]);
   addRow(assumptions, ['Income evidence', snapshot.state.settings.incomeComplete ? 'Complete' : 'Incomplete', snapshot.asOf, 'Confirmed income only', null]);
   addRow(assumptions, ['Bill evidence', snapshot.state.settings.billsComplete ? 'Complete' : 'Incomplete', snapshot.asOf, 'Unconfirmed obligations are provisional', null]);
   addRow(assumptions, ['Account evidence', snapshot.state.settings.accountsComplete ? 'Complete' : 'Incomplete', snapshot.asOf, 'Missing balance is unknown', null]);

@@ -1,5 +1,8 @@
 # Current implementation
 
+Latest update: see FEATURE-AUDIT.md for the solo Astra completeness and usability pass requested by Anthony. No skills were used after his instruction to stop. All eight areas were checked; guided intake, account-type review, transaction search/filter/bulk review, pay-schedule drafts, bill calendar, trends, savings timing and debt scenarios are now available. Actual records were preserved; account/transaction classification remains explicit user work. The current build passes83 tests, the original workflow, new feature workflows and16 responsive accessibility checks.
+
+
 Goal: Give Anthony one private place to plan each paycheck, track monthly spending, manage upcoming obligations, and measure debt and savings progress.
 
 Money Desk is running at http://127.0.0.1:4317/ using the separate Mac LaunchAgent. Anthony approved the prototype and confirmed the working direction. Family Budget and Finances were untouched. The October starting budget is populated from supported private source records and remains provisional: current cash, income and obligations still require intake. The user authorized a separate SimpleFIN connection. Live startup import now succeeds after fixing the requested history window to the provider-recommended45 days. The saved connection remains in Keychain; original records were retained and a new encrypted post-import backup was saved. Account types, coverage, transaction classifications and missing budget inputs still need confirmation.

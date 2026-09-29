@@ -1,5 +1,10 @@
 # UI quality report
 
+## Current feature expansion
+
+Anthony requested a solo Astra completeness and usability pass. Current coverage is documented in [FEATURE-AUDIT.md](FEATURE-AUDIT.md).83 behavioral tests, both browser workflows and16 phone/desktop accessibility checks pass. The screenshots under design/verification/feature-audit/ contain only fictional records. Current performance evidence uses the expanded build. Original frozen reference images remain unchanged; old pixel-equivalence results below apply only to the original build. Added planning tools retain the Money Desk palette, typography, navigation and surfaces.
+
+
 Target money-desk-v1, explicitly approved 2026-09-29. Source prototype d9041cd, approval milestone a57e3de. Frozen references live in tests/design-fidelity/approved; original source PNGs remain unchanged under docs/design/reference-candidates.
 
 ## Production implementation
@@ -8,7 +13,7 @@ React components implement the same Money Desk composition for fictional fixture
 
 The signature details remain the chronological upcoming-bills panel, a dominant next action, and separate cash protection versus monthly consumption. Small metadata text was darkened for WCAG contrast without changing geometry. Startup initialization/top alignment was corrected to remove layout shift. No external imagery, icon fonts, analytics or remote browser assets.
 
-## Verification
+## Original build verification (historical)
 
 - `npm run build`: production build passes, approximately 105 KB compressed initial JavaScript and 3.4 KB compressed CSS.
 - `npm test`: 72 behavioral tests covering calculations, status transitions, missing evidence, CSV reconciliation, protected API, persistence, SimpleFIN mock failures/limits and encrypted recovery.

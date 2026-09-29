@@ -1,3 +1,4 @@
+import {classifyTransaction} from '../shared/imports.js';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import type { Account, BudgetState, Transaction } from '../shared/domain.js';
@@ -90,10 +91,12 @@ function parseAccount(raw: unknown, state: BudgetState, now: string): { account:
   const hasAvailable = data['available-balance'] !== undefined && data['available-balance'] !== null;
   const balance = cents(hasAvailable ? data['available-balance'] : data.balance);
   const balanceDate = dateFromEpoch(data['balance-date']);
-  const classified = old?.complete === true || old?.error === PROVIDER_ACCOUNT_ERROR;
+  const typeConfirmed = old?.typeConfirmed ?? (old ? !old.error?.includes('Confirm this account type') : false);
+  const complete = old?.complete === true || (typeConfirmed && old?.error === PROVIDER_ACCOUNT_ERROR);
   const account: Account = { ...(old || {}), id:localId, providerId: providerKey, name: data.name, type: old?.type || 'checking',
+    typeConfirmed,
     currency: 'USD', balanceCents: balance, balanceDate, balanceBasis: hasAvailable ? 'available' : 'posted',
-    complete: classified, lastSync: now, error: classified ? undefined : (old?.error || ACCOUNT_TYPE_ERROR) };
+    complete, lastSync: now, error: !typeConfirmed ? ACCOUNT_TYPE_ERROR : old?.error===PROVIDER_ACCOUNT_ERROR || old?.error===ACCOUNT_TYPE_ERROR ? undefined : old?.error };
   const seen = new Set<string>();
   const transactions: Transaction[] = data.transactions.map(rawTransaction => {
     const tx = object(rawTransaction);
@@ -109,7 +112,8 @@ function parseAccount(raw: unknown, state: BudgetState, now: string): { account:
     if (pending && existing && ['posted','bank-cleared','creditor-posted'].includes(existing.status)) return existing;
     return { ...(existing || {}), id: existing?.id || stableId('sfin-tx-', providerKey, tx.id), accountId: localId,
       date, description: tx.description, amountCents: amount, currency: 'USD',
-      kind: existing?.kind || (amount >= 0 ? 'income' : 'expense'), status: pending ? 'pending' : 'posted',
+      ...(!existing ? classifyTransaction(tx.description,amount,state.rules) : {}),
+      kind: existing?.kind || classifyTransaction(tx.description,amount,state.rules).kind, classificationReviewed:existing?.classificationReviewed??false, status: pending ? 'pending' : 'posted',
       providerId: tx.id, source: 'simplefin', sourceKey, cashReflected: date <= balanceDate && (!pending || hasAvailable), cashTreatmentConfirmed:true };
   });
   return { account, transactions, providerKey };

@@ -1,53 +1,53 @@
 {
   "version": 1,
-  "measuredAt": "2026-09-29T18:30:04.328Z",
+  "measuredAt": "2026-09-29T19:16:01.228Z",
   "pass": true,
   "routes": [
     {
       "id": "primary-phone",
       "kind": "dynamic",
       "networkProfile": "mobile-fast-4g",
-      "lcpP75Ms": 948,
+      "lcpP75Ms": 984,
       "inpP75Ms": 64,
       "clsP75": 0,
       "ttfbMs": 3.5,
-      "primaryDataP75Ms": 1407,
-      "initialJavaScriptBytes": 105804,
-      "initialTransferBytes": 110808,
+      "primaryDataP75Ms": 1441.9000000022352,
+      "initialJavaScriptBytes": 112354,
+      "initialTransferBytes": 117981,
       "repeatVisit": {
-        "lcpP75Ms": 196,
+        "lcpP75Ms": 192,
         "inpP75Ms": 16,
         "clsP75": 0,
-        "ttfbMs": 1.099999999627471,
-        "primaryDataP75Ms": 692.6000000014901
+        "ttfbMs": 1.199999999254942,
+        "primaryDataP75Ms": 691.8000000007451
       }
     },
     {
       "id": "primary-desktop",
       "kind": "dynamic",
       "networkProfile": "desktop",
-      "lcpP75Ms": 92,
-      "inpP75Ms": 56,
+      "lcpP75Ms": 100,
+      "inpP75Ms": 64,
       "clsP75": 0,
-      "ttfbMs": 1.400000000372529,
-      "primaryDataP75Ms": 542.5,
-      "initialJavaScriptBytes": 105804,
-      "initialTransferBytes": 110808,
+      "ttfbMs": 1.5999999977648258,
+      "primaryDataP75Ms": 545.3999999985099,
+      "initialJavaScriptBytes": 112354,
+      "initialTransferBytes": 117981,
       "repeatVisit": {
         "lcpP75Ms": 28,
         "inpP75Ms": 16,
         "clsP75": 0,
         "ttfbMs": 1,
-        "primaryDataP75Ms": 527.9000000003725
+        "primaryDataP75Ms": 529
       }
     }
   ],
   "load": {
     "concurrentUsers": 1,
     "errorCount": 0,
-    "p95Ms": 0.8880409999983385,
-    "baselineP95Ms": 2.9680829999997513,
-    "slowdownRatio": 0.29919682165169
+    "p95Ms": 0.777791000000434,
+    "baselineP95Ms": 4.042459000000235,
+    "slowdownRatio": 0.1924054146252043
   },
   "coldStart": {
     "strategy": "measured-samples",
@@ -55,17 +55,17 @@
     "measuredOn": "2026-09-29",
     "evidenceFile": "docs/design/verification/cold-start.json",
     "samplesMs": [
-      343.17195899999996,
-      226.14600000000002,
-      244.263375,
-      248.005042
+      415.907125,
+      271.37812499999995,
+      259.52537499999994,
+      247.42641700000001
     ]
   },
   "checks": [
     {
       "routeId": "primary-phone",
       "metric": "lcpP75Ms",
-      "actual": 948,
+      "actual": 984,
       "limit": 2500,
       "comparison": "<=",
       "pass": true,
@@ -101,7 +101,7 @@
     {
       "routeId": "primary-phone",
       "metric": "primaryDataP75Ms",
-      "actual": 1407,
+      "actual": 1441.9000000022352,
       "limit": 1500,
       "comparison": "<=",
       "pass": true,
@@ -110,7 +110,7 @@
     {
       "routeId": "primary-phone",
       "metric": "initialJavaScriptBytes",
-      "actual": 105804,
+      "actual": 112354,
       "limit": 307200,
       "comparison": "<=",
       "pass": true,
@@ -119,7 +119,7 @@
     {
       "routeId": "primary-phone",
       "metric": "initialTransferBytes",
-      "actual": 110808,
+      "actual": 117981,
       "limit": 2097152,
       "comparison": "<=",
       "pass": true,
@@ -128,7 +128,7 @@
     {
       "routeId": "primary-phone",
       "metric": "repeatLcpP75Ms",
-      "actual": 196,
+      "actual": 192,
       "limit": 2500,
       "comparison": "<=",
       "pass": true,
@@ -155,7 +155,7 @@
     {
       "routeId": "primary-phone",
       "metric": "repeatDynamicTtfbP95Ms",
-      "actual": 1.099999999627471,
+      "actual": 1.199999999254942,
       "limit": 800,
       "comparison": "<=",
       "pass": true,
@@ -164,7 +164,7 @@
     {
       "routeId": "primary-phone",
       "metric": "repeatPrimaryDataP75Ms",
-      "actual": 692.6000000014901,
+      "actual": 691.8000000007451,
       "limit": 1500,
       "comparison": "<=",
       "pass": true,
@@ -173,7 +173,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "lcpP75Ms",
-      "actual": 92,
+      "actual": 100,
       "limit": 2500,
       "comparison": "<=",
       "pass": true,
@@ -182,7 +182,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "inpP75Ms",
-      "actual": 56,
+      "actual": 64,
       "limit": 200,
       "comparison": "<=",
       "pass": true,
@@ -200,7 +200,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "dynamicTtfbP95Ms",
-      "actual": 1.400000000372529,
+      "actual": 1.5999999977648258,
       "limit": 800,
       "comparison": "<=",
       "pass": true,
@@ -209,7 +209,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "primaryDataP75Ms",
-      "actual": 542.5,
+      "actual": 545.3999999985099,
       "limit": 1500,
       "comparison": "<=",
       "pass": true,
@@ -218,7 +218,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "initialJavaScriptBytes",
-      "actual": 105804,
+      "actual": 112354,
       "limit": 307200,
       "comparison": "<=",
       "pass": true,
@@ -227,7 +227,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "initialTransferBytes",
-      "actual": 110808,
+      "actual": 117981,
       "limit": 2097152,
       "comparison": "<=",
       "pass": true,
@@ -272,7 +272,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "repeatPrimaryDataP75Ms",
-      "actual": 527.9000000003725,
+      "actual": 529,
       "limit": 1500,
       "comparison": "<=",
       "pass": true,
@@ -290,7 +290,7 @@
     {
       "routeId": "load",
       "metric": "loadP95Ms",
-      "actual": 0.8880409999983385,
+      "actual": 0.777791000000434,
       "limit": 1200,
       "comparison": "<=",
       "pass": true,
@@ -299,7 +299,7 @@
     {
       "routeId": "load",
       "metric": "slowdownRatio",
-      "actual": 0.29919682165169,
+      "actual": 0.1924054146252043,
       "limit": 2,
       "comparison": "<=",
       "pass": true,
@@ -308,7 +308,7 @@
     {
       "routeId": "cold-start",
       "metric": "coldStartP95Ms",
-      "actual": 343.17195899999996,
+      "actual": 415.907125,
       "limit": 1500,
       "comparison": "<=",
       "pass": true,

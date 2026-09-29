@@ -4,6 +4,7 @@ One private place to plan paychecks, track monthly spending, manage obligations,
 
 - [Private source backup](https://github.com/lovelaceaml-hub/household-budget-dashboard)
 - [Local app](http://127.0.0.1:4317), available while the local launcher runs.
+- [Feature audit and improvements](docs/FEATURE-AUDIT.md)
 - [User manual](USER-MANUAL.md)
 - [Approved plan](docs/PLAN.md)
 - [Current handoff](docs/HANDOFF.md)

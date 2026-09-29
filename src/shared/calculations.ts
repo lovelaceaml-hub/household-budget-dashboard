@@ -122,6 +122,8 @@ function monthlyCategories(state: BudgetState, month: string, asOf: DateOnly, tx
   });
 }
 function cashView(state: BudgetState, asOf: DateOnly, month: string, txs: Transaction[], missing: string[]): {cash:Cents|null; unreflected:Cents; reservedTxIds:Set<string>; unreflectedByAccount:Map<string,Cents>} {
+  const untyped = state.accounts.some(a=>a.typeConfirmed===false || a.error?.includes('Confirm this account type'));
+  if(untyped) missing.push('Confirm account types before calculating cash');
   const accounts = state.accounts.filter(a => cashTypes.has(a.type));
   if (!accounts.length) missing.push('No cash account');
   const unreflected: number[] = [];
@@ -146,7 +148,7 @@ function cashView(state: BudgetState, asOf: DateOnly, month: string, txs: Transa
       unreflectedByAccount.set(a.id, money((unreflectedByAccount.get(a.id) ?? 0) - t.amountCents, 'account reservation'));
     }
   }
-  return {cash: accounts.length && balances.length === accounts.length ? sum(balances) : null, unreflected:sum(unreflected), reservedTxIds, unreflectedByAccount};
+  return {cash: !untyped && accounts.length && balances.length === accounts.length ? sum(balances) : null, unreflected:sum(unreflected), reservedTxIds, unreflectedByAccount};
 }
 function forecast(state: BudgetState, month: string): ForecastMonth[] {
   return Array.from({length:12}, (_, i) => {
@@ -180,6 +182,8 @@ export function buildSnapshot(state: BudgetState, month: string, asOf: DateOnly)
   if (!state.settings.billsComplete) missing.push('Bills incomplete');
   if (month < state.settings.budgetStart) missing.push('Before budget start; history incomplete');
   const txs = effectiveTransactions(state, asOf);
+  const unreviewed = txs.filter(t=>t.source!=='manual' && t.classificationReviewed!==true);
+  if(unreviewed.length) missing.push(`${unreviewed.length} imported movements need classification review`);
   if (txs.some(t => t.pendingId === 'review-required')) missing.push('Pending and posted transaction match needs review');
   const categories = monthlyCategories(state, month, asOf, txs, missing);
   for (const a of state.accounts) { if (!a.complete || a.error || !a.coverageStart || a.coverageStart > `${month}-01` || !a.coverageEnd || a.coverageEnd < asOf) missing.push(`${a.name}: transaction coverage incomplete`); }

@@ -53,3 +53,15 @@ Export saves the workbook in the configured private output folder. **Show saved 
 ### Initial bank history
 
 SimpleFIN imports up to45 days per request with a five-day overlap on later syncs. Older gaps need CSV or manual records before confirming history completeness. A saved connection does not confirm account types or transaction categories; review those before relying on budget totals.
+
+## Improved daily workflow
+
+1. Start on Today. The setup checklist includes older imported records even when October is the planning month. Follow the highlighted next action.
+2. In Connections, confirm each imported account type. This changes its classification only; history completeness is separate. A saved SimpleFIN connection does not need another setup token for ordinary refreshes.
+3. In Transactions, search by merchant, filter by account/kind/date, and select the visible page or individual rows. Choose a category and/or movement kind, then save and review the selected entries. Income, transfers and repayments are visible. Splits and possible duplicate matches require individual review. Classifying a transfer or repayment prevents it from being counted as ordinary spending.
+4. In Budget / Paychecks, preview a pay schedule and save draft dates. Confirm actual dates and take-home amounts separately. Existing paycheck dates are preserved. Copy previous category plans only into missing rows; explicit unknowns and rollover are not overwritten.
+5. In Bills, use the monthly calendar (phone agenda) to open a scheduled obligation. Review the individual dated payment separately from its repeating schedule. Subscription totals reflect scheduled price changes and confirmed service end dates. A cancellation deadline is still a reminder, not an instruction to cancel.
+
+Review + Export contains six-month spending trends and visible review checklists. Partial periods and unclassified imports remain clearly provisional. Savings shows remaining targets and required monthly contributions. Debt includes a separate constant-APR payoff estimate; it does not authorize a payment or establish available cash. Excel includes the imported classification-review status and whether account type is confirmed.
+
+If a save is rejected, the prior saved records remain displayed. Resolve the message or reload the latest records before editing again. An Undo from an earlier revision cannot replace newer imports.

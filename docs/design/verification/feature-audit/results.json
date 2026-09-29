@@ -1,0 +1,112 @@
+{
+  "fixtureOnly": true,
+  "checks": [
+    "Account type confirmation persists without asserting history completeness",
+    "Search and bulk review persist without changing original amount",
+    "Income is visible and can be reviewed without a spending category",
+    "Pagination exposes later imported entries with 25 rows per page",
+    "Rejected save keeps both displayed and stored categories unchanged",
+    "Pay calendar preview saves five unconfirmed dates and keeps existing paycheck",
+    "Calendar opens the existing obligation editor",
+    "Debt scenario shows expected payoff without mutating debt records"
+  ],
+  "views": [
+    {
+      "view": "today",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "transactions",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "budget",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "bills",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "debt",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "savings",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "review",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "connections",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "today",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "transactions",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "budget",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "bills",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "debt",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "savings",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "review",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "connections",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    }
+  ],
+  "errors": []
+}
