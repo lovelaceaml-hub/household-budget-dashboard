@@ -2,7 +2,7 @@
 export type DateOnly = string;
 export type Cents = number;
 export type EventStatus = 'pending' | 'posted' | 'reported' | 'authorized' | 'bank-cleared' | 'creditor-posted';
-export type TransactionKind = 'income' | 'expense' | 'transfer' | 'card-payment' | 'bnpl-payment' | 'refund' | 'giving';
+export type TransactionKind = 'income' | 'expense' | 'transfer' | 'card-payment' | 'loan-payment' | 'bnpl-payment' | 'refund' | 'giving';
 export interface Account { id:string; name:string; type:'checking'|'savings'|'cash'|'credit'|'loan'; balanceCents:Cents|null; balanceDate:DateOnly|null; balanceBasis?:'available'|'posted'; earmarkedCents?:Cents; openingBalanceCents?:Cents|null; currency:'USD'; providerId?:string; coverageStart?:DateOnly; coverageEnd?:DateOnly; complete:boolean; lastSync?:string; error?:string; creditLimitCents?:Cents|null; }
 export interface Split { categoryId:string; amountCents:Cents; }
 /** Signed account movement: inflow positive, outflow negative. */

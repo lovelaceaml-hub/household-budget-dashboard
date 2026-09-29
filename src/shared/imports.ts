@@ -112,7 +112,7 @@ export function parseDate(input: string, format: 'iso' | 'us' = 'iso'): string {
   return `${year.toString().padStart(4, '0')}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
 }
 
-const kinds: TransactionKind[] = ['income', 'expense', 'transfer', 'card-payment', 'bnpl-payment', 'refund', 'giving'];
+const kinds: TransactionKind[] = ['income', 'expense', 'transfer', 'card-payment', 'loan-payment', 'bnpl-payment', 'refund', 'giving'];
 export function classifyTransaction(description: string, amountCents: number, rules: Rule[] = []): {kind: TransactionKind; categoryId?: string} {
   const rule = rules.find(item => item.contains.trim() && description.toLocaleLowerCase().includes(item.contains.trim().toLocaleLowerCase()));
   return {kind: rule?.kind ?? (amountCents >= 0 ? 'income' : 'expense'), categoryId: rule?.categoryId};
