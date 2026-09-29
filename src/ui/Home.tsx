@@ -2,14 +2,13 @@ import type {PanelProps} from './model.js';
 import {dateLabel,money} from './model.js';
 
 const compact=(c:number|null|undefined)=>money(c).replace('.00','');
-const totalPlan=(p:PanelProps)=>{const lines=p.state.budgetLines.filter(x=>x.month===p.month);return lines.some(x=>x.plannedCents===null)?null:lines.reduce((n,x)=>n+(x.plannedCents??0),0);};
 export function CompletenessNotice({snapshot,fixtureMode,state}:{snapshot:PanelProps['snapshot'];fixtureMode:boolean;state:PanelProps['state']}){
   const complete=snapshot.safeToPay;
   return <div className={`notice ${complete?'good':''}`}><strong>{complete?fixtureMode?'Fixture inputs complete':'Inputs complete':'Incomplete data blocks safe-to-pay.'}</strong><span>{complete?fixtureMode?'The sample feed is current and both required confirmations are marked in this local demo.':'Current sources and confirmed inputs support this calculation.':fixtureMode?'Confirm income and the full bill list, then check source freshness. The $920.00 unassigned cash is not a safe-to-spend promise.':`Review missing evidence before relying on unassigned cash. ${snapshot.missingEvidence.slice(0,2).join('; ')||'Check your sources.'}`}</span></div>;
 }
 export default function Home(p:PanelProps){
   const {state,snapshot,month,fixtureMode,navigate}=p;
-  const planned=totalPlan(p),remain=planned===null?null:planned-snapshot.spendingCents;
+  const planned=snapshot.plannedCents,remain=snapshot.remainingCents;
   const categoryCount=state.transactions.filter(t=>t.date.slice(0,7)===month&&['expense','giving','refund'].includes(t.kind)&&!t.categoryId&&!t.splits?.length).length;
   const monthName=new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'}).format(new Date(`${month}-01T12:00:00Z`));
   const cash=fixtureMode?state.accounts[0]?.balanceCents??null:snapshot.cashCents;
