@@ -107,7 +107,7 @@ function parseAccount(raw: unknown, state: BudgetState, now: string): { account:
     return { ...(existing || {}), id: existing?.id || stableId('sfin-tx-', providerKey, tx.id), accountId: id,
       date, description: tx.description, amountCents: amount, currency: 'USD',
       kind: existing?.kind || (amount >= 0 ? 'income' : 'expense'), status: pending ? 'pending' : 'posted',
-      providerId: tx.id, source: 'simplefin', sourceKey, cashReflected: true };
+      providerId: tx.id, source: 'simplefin', sourceKey, cashReflected: !pending || hasAvailable };
   });
   return { account, transactions, providerKey };
 }

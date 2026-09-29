@@ -16,7 +16,7 @@ export interface CreditScore { id:string; score:number; model:string; date:DateO
 export interface SavingsGoal { id:string; name:string; targetCents:Cents; savedCents:Cents; monthlyCents:Cents; targetDate?:DateOnly; accountId?:string; kind:'emergency'|'sinking'|'other'; }
 export interface Rule { id:string; contains:string; categoryId:string; kind?:TransactionKind; }
 export interface ChecklistItem { id:string; title:string; frequency:'weekly'|'monthly'; completedDate?:DateOnly; }
-export interface Settings { cashBufferCents?:Cents; essentialsAllowanceCents?:Cents; budgetStart:string; staleAfterDays:number; incomeComplete:boolean; billsComplete:boolean; accountsComplete:boolean; lastDailySync?:string; }
+export interface Settings { cashBufferCents?:Cents|null; essentialsAllowanceCents?:Cents|null; budgetStart:string; staleAfterDays:number; incomeComplete:boolean; billsComplete:boolean; accountsComplete:boolean; lastDailySync?:string; }
 export interface BudgetState { schemaVersion:1; accounts:Account[]; transactions:Transaction[]; categories:Category[]; budgetLines:BudgetLine[]; paychecks:Paycheck[]; obligations:Obligation[]; debts:Debt[]; creditScores:CreditScore[]; savingsGoals:SavingsGoal[]; rules:Rule[]; checklist:ChecklistItem[]; settings:Settings; }
 export interface MonthlyCategory { categoryId:string; name:string; plannedCents:Cents|null; actualCents:Cents; rolloverCents:Cents; remainingCents:Cents|null; }
 export interface ForecastMonth { month:string; incomeCents:Cents; obligationsCents:Cents; plannedCents:Cents; netCents:Cents; incomplete:boolean; }

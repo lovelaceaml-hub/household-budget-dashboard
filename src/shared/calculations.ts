@@ -213,6 +213,8 @@ export function buildSnapshot(state: BudgetState, month: string, asOf: DateOnly)
     const accountCash = money(a.balanceCents - money(a.earmarkedCents ?? 0, 'earmark') - (unreflectedByAccount.get(id) ?? 0), 'funding cash');
     if (accountCash < need) missing.push(`${a.name}: insufficient cash for autopay`);
   }
+  if(state.settings.cashBufferCents == null)missing.push('Cash buffer not confirmed');
+  if(state.settings.essentialsAllowanceCents == null)missing.push('Essentials allowance not confirmed');
   const buffer = money(state.settings.cashBufferCents ?? 0, 'cash buffer');
   const essentials = money(state.settings.essentialsAllowanceCents ?? 0, 'essentials allowance');
   const reserved = sum([unreflected,...reserve,buffer,essentials]);

@@ -200,3 +200,5 @@ test('only explicit Bridge hosts are accepted', async () => {
   await assert.rejects(() => h.service().startupCatchup(), /approved HTTPS Bridge host/);
   assert.equal(called, false);
 });
+
+test('pending provider holds reflect available balances but remain reserved against posted balances',async()=>{for(const available of [false,true]){const raw:any=fixture();raw.transactions=[{id:'pending',posted:0,transacted_at:1780000000,pending:true,amount:'-12.34',description:'Fictional hold'}];if(available)raw['available-balance']='87.66';const h=harness(async()=>response([raw]));await h.service().startupCatchup();assert.equal(h.state().transactions[0].cashReflected,available);assert.equal(h.state().accounts[0].balanceBasis,available?'available':'posted');}});

@@ -1,0 +1,70 @@
+{
+  "status": "pending-prototype-approval",
+  "sourceCommit": "d9041cd",
+  "viewportMode": "viewport-only",
+  "cases": [
+    {
+      "id": "primary-desktop",
+      "role": "primary",
+      "width": 1440,
+      "height": 900,
+      "route": "?state=action",
+      "file": "primary-desktop.png",
+      "sha256": "3bcbf0a7c2af8cc58b52663b0392202b2a67006e1fb6aaf7bf6fc26d8b7932df"
+    },
+    {
+      "id": "primary-phone",
+      "role": "primary",
+      "width": 390,
+      "height": 844,
+      "route": "?state=action",
+      "file": "primary-phone.png",
+      "sha256": "f9b43a4f5ae9047d85e54a384e43451fd263f799bafdacf85145d3746ec38241"
+    },
+    {
+      "id": "decisive-action-phone",
+      "role": "decisive-action",
+      "width": 390,
+      "height": 844,
+      "route": "?state=action#transactions",
+      "file": "decisive-action-phone.png",
+      "sha256": "ab54d43669ee84a5e91149c6f60c8adece64cdcb3212a5afedc70e9e7aaf6be2"
+    },
+    {
+      "id": "empty-phone",
+      "role": "empty",
+      "width": 390,
+      "height": 844,
+      "route": "?state=empty",
+      "file": "empty-phone.png",
+      "sha256": "27b0fb55bdddf8b7c1ce9859a8a366b23cfd9e018616a632e24d76ab37001e7f"
+    },
+    {
+      "id": "loading-phone",
+      "role": "loading",
+      "width": 390,
+      "height": 844,
+      "route": "?state=loading",
+      "file": "loading-phone.png",
+      "sha256": "6f8f974f888a68a2d526c761a4976020f813040c298a4cb938259f22e4575b0c"
+    },
+    {
+      "id": "error-phone",
+      "role": "error",
+      "width": 390,
+      "height": 844,
+      "route": "?state=error",
+      "file": "error-phone.png",
+      "sha256": "98434b57678e6bd63a8925dc2e386e86ea3367abdd33331b0de73cedd89d933c"
+    },
+    {
+      "id": "success-phone",
+      "role": "success",
+      "width": 390,
+      "height": 844,
+      "route": "?state=success",
+      "file": "success-phone.png",
+      "sha256": "285fbf47449b58ee7990aeb304ce3f7b53f3a3b9669e9bd1d0096432834bd31b"
+    }
+  ]
+}
