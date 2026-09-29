@@ -9,10 +9,10 @@ type Liability='own'|'joint'|'authorized-user';
 const liabilityOf=(debt:DebtRecord):Liability=>(debt as DebtRecord&{liability?:Liability}).liability??'own';
 export default function Debt({state,snapshot,save,notify,busy}:PanelProps){
   const [editing,setEditing]=useState<string|null>(null),[scoreEditing,setScoreEditing]=useState<string|null>(null);
-  const [undo,setUndo]=useState<BudgetState|null>(null),[error,setError]=useState('');
+  const [undo,setUndo]=useState<{previous:BudgetState;expected:string}|null>(null),[error,setError]=useState('');
   const current=state.debts.find(d=>d.id===editing),score=state.creditScores.find(s=>s.id===scoreEditing);
-  async function commit(next:BudgetState,message:string){try{await save(next);setUndo(state);setError('');notify(message);return true;}catch(e){setError(showError(e));return false;}}
-  async function restore(){if(!undo)return;try{await save(undo);setUndo(null);setError('');notify('Last debt or credit edit undone.');}catch(e){setError(showError(e));}}
+  async function commit(next:BudgetState,message:string){try{await save(next);setUndo({previous:state,expected:JSON.stringify(next)});setError('');notify(message);return true;}catch(e){setError(showError(e));return false;}}
+  async function restore(){if(!undo)return;if(JSON.stringify(state)!==undo.expected){setUndo(null);notify('Newer records arrived. Undo is no longer available.');return;}try{await save(undo.previous);setUndo(null);setError('');notify('Last debt or credit edit undone.');}catch(e){setError(showError(e));}}
   async function remove(id:string,kind:'debt'|'score'){const item=kind==='debt'?state.debts.find(d=>d.id===id):state.creditScores.find(s=>s.id===id);if(!item||!window.confirm(`Remove ${kind==='debt'?(item as DebtRecord).name:'credit score'}? You can undo this edit.`))return;await commit(kind==='debt'?{...state,debts:state.debts.filter(d=>d.id!==id)}:{...state,creditScores:state.creditScores.filter(s=>s.id!==id)},'Record removed. Undo is available.');if(kind==='debt')setEditing(null);else setScoreEditing(null);}
   async function saveDebt(event:FormEvent<HTMLFormElement>){event.preventDefault();const form=event.currentTarget;try{const data=new FormData(form),name=field(data,'name'),owner=field(data,'owner'),kind=field(data,'kind') as DebtRecord['kind'];if(!name||!owner)throw new Error('Enter the debt name and owner.');if(!['credit','loan','collection'].includes(kind))throw new Error('Choose a debt kind.');
     const balanceCents=centsInput(data.get('balance')),minimumCents=centsInput(data.get('minimum')),creditLimitCents=centsInput(data.get('limit'));if([balanceCents,minimumCents,creditLimitCents].some(v=>v!=null&&v<0))throw new Error('Balances, minimums and limits cannot be negative.');

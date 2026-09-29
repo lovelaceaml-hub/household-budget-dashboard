@@ -84,12 +84,13 @@ function parseAccount(raw: unknown, state: BudgetState, now: string): { account:
   const conn = validId(data.conn_id) ? data.conn_id : 'v1';
   const providerKey = `${conn}:${data.id}`;
   const id = stableId('sfin-account-', conn, data.id);
-  const old = state.accounts.find(a => a.id === id);
+  const old = state.accounts.find(a => a.id === id || a.providerId === providerKey);
+  const localId = old?.id ?? id;
   const hasAvailable = data['available-balance'] !== undefined && data['available-balance'] !== null;
   const balance = cents(hasAvailable ? data['available-balance'] : data.balance);
   const balanceDate = dateFromEpoch(data['balance-date']);
   const classified = old?.complete === true || old?.error === PROVIDER_ACCOUNT_ERROR;
-  const account: Account = { ...(old || {}), id, providerId: providerKey, name: data.name, type: old?.type || 'checking',
+  const account: Account = { ...(old || {}), id:localId, providerId: providerKey, name: data.name, type: old?.type || 'checking',
     currency: 'USD', balanceCents: balance, balanceDate, balanceBasis: hasAvailable ? 'available' : 'posted',
     complete: classified, lastSync: now, error: classified ? undefined : (old?.error || ACCOUNT_TYPE_ERROR) };
   const seen = new Set<string>();
@@ -103,11 +104,11 @@ function parseAccount(raw: unknown, state: BudgetState, now: string): { account:
     if (pending && tx.posted === 0 && tx.transacted_at === undefined) throw new Error('Pending transaction has no date');
     const date = dateFromEpoch(pending && tx.transacted_at !== undefined ? tx.transacted_at : tx.posted);
     const sourceKey = `${providerKey}:${tx.id}`;
-    const existing = state.transactions.find(t => t.source === 'simplefin' && t.sourceKey === sourceKey);
-    return { ...(existing || {}), id: existing?.id || stableId('sfin-tx-', providerKey, tx.id), accountId: id,
+    const existing = state.transactions.find(t => t.sourceKey === sourceKey || t.aliases?.some(a=>a.sourceKey===sourceKey));
+    return { ...(existing || {}), id: existing?.id || stableId('sfin-tx-', providerKey, tx.id), accountId: localId,
       date, description: tx.description, amountCents: amount, currency: 'USD',
       kind: existing?.kind || (amount >= 0 ? 'income' : 'expense'), status: pending ? 'pending' : 'posted',
-      providerId: tx.id, source: 'simplefin', sourceKey, cashReflected: !pending || hasAvailable };
+      providerId: tx.id, source: 'simplefin', sourceKey, cashReflected: date <= balanceDate && (!pending || hasAvailable), cashTreatmentConfirmed:true };
   });
   return { account, transactions, providerKey };
 }
@@ -141,10 +142,9 @@ function startFor(cursor: string | undefined, today: string): string {
   return new Date(Math.max(start, end)).toISOString().slice(0, 10);
 }
 function markReviewForPending(state: BudgetState, incoming: Transaction): void {
-  if (incoming.status !== 'posted') return;
-  const candidates = state.transactions.filter(old => old.source === 'simplefin' && old.accountId === incoming.accountId &&
-    old.status === 'pending' && old.sourceKey !== incoming.sourceKey && old.amountCents === incoming.amountCents &&
-    old.description.toLowerCase() === incoming.description.toLowerCase() &&
+  if (incoming.status !== 'posted' || incoming.reconciliationReviewed) return;
+  const candidates = state.transactions.filter(old => old.accountId === incoming.accountId &&
+    (old.status === 'pending' || old.source !== 'simplefin') && old.sourceKey !== incoming.sourceKey && old.amountCents === incoming.amountCents &&
     Math.abs(Date.parse(old.date) - Date.parse(incoming.date)) <= 7 * DAY);
   if (candidates.length) incoming.pendingId = 'review-required';
 }
@@ -160,6 +160,11 @@ function merge(state: BudgetState, parsed: ReturnType<typeof parseAccount>): num
   return imported;
 }
 
+async function limitedText(response:Response,limit:number):Promise<string>{
+ if(!response.body)return ''; const reader=response.body.getReader(),chunks:Uint8Array[]=[];let size=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();throw new Error('SimpleFIN response was too large.');}chunks.push(value);}}finally{reader.releaseLock();}
+ return Buffer.concat(chunks).toString('utf8');
+}
 /** One service instance should be shared by the local server. Persistence serializes attempts across restarts. */
 export function createSyncService(deps: SyncDependencies) {
   let inFlight: Promise<SyncResult> | null = null;
@@ -175,7 +180,7 @@ export function createSyncService(deps: SyncDependencies) {
       redirect: 'manual', signal: AbortSignal.timeout(20_000) });
     if (!response.ok) throw new Error(classifyError(response.status));
     if (response.type === 'opaqueredirect' || response.status >= 300) throw new Error('SimpleFIN redirect was blocked.');
-    const body = await response.text();
+    const body = await limitedText(response,MAX_BODY);
     if (body.length > MAX_BODY) throw new Error('SimpleFIN response was too large.');
     const payload = object(JSON.parse(body));
     if (!Array.isArray(payload.accounts) || (!Array.isArray(payload.errlist) && !Array.isArray(payload.errors))) throw new Error('Invalid SimpleFIN response');
@@ -194,7 +199,8 @@ export function createSyncService(deps: SyncDependencies) {
     checkedUrl(access, false);
     const state = structuredClone(await deps.loadState());
     const existing = state.accounts.filter(a => a.providerId);
-    const targets = existing.length ? existing.map(a => a.providerId!.split(':').slice(1).join(':')) : [undefined];
+    // A bounded all-account request discovers newly authorized accounts every sync.
+    const targets:(string|undefined)[] = [undefined];
     const errors: string[] = [];
     let imported = 0;
     let attempts = 0;
@@ -223,7 +229,8 @@ export function createSyncService(deps: SyncDependencies) {
       await deps.saveSyncMeta(meta);
       attempts++;
       const matching = target ? existing.find(a => a.providerId?.endsWith(':' + target)) : undefined;
-      const start = startFor(matching ? meta.cursorByAccount[matching.id] : undefined, today);
+      const earliestCursor = existing.map(a=>meta.cursorByAccount[a.id]).filter(Boolean).sort()[0];
+      const start = startFor(matching ? meta.cursorByAccount[matching.id] : earliestCursor, today);
       const end = new Date(Date.parse(today + 'T00:00:00Z') + DAY).toISOString().slice(0, 10);
       try {
         const payload = await request(access, start, end, target);
@@ -248,7 +255,10 @@ export function createSyncService(deps: SyncDependencies) {
             if (providerId) await markFailure([providerId]);
             continue;
           }
-          parsed.account.coverageStart = state.accounts.find(a => a.id === parsed.account.id)?.coverageStart || start;
+          const previousAccount = state.accounts.find(a => a.id === parsed.account.id);
+          const gap = !!previousAccount?.coverageEnd && previousAccount.coverageEnd < new Date(Date.parse(start+'T00:00:00Z')-DAY).toISOString().slice(0,10);
+          parsed.account.coverageStart = gap ? start : previousAccount?.coverageStart || start;
+          if (gap) { parsed.account.complete=false; parsed.account.error='History gap requires CSV or manual recovery before confirming completeness.'; }
           parsed.account.coverageEnd = today;
           const nextState = structuredClone(state);
           const countAdded = merge(nextState, parsed);
@@ -291,7 +301,7 @@ export function createSyncService(deps: SyncDependencies) {
       const claim = checkedUrl(Buffer.from(token, 'base64').toString('utf8'), true);
       const response = await deps.fetch(claim.toString(), { method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(20_000) });
       if (!response.ok) throw new Error(response.status === 403 ? 'SimpleFIN setup token was rejected or already used. Disable it and create a new one.' : classifyError(response.status));
-      const access = (await response.text()).trim();
+      const access = (await limitedText(response,4096)).trim();
       if (access.length > 4096) throw new Error('Invalid SimpleFIN access response');
       checkedUrl(access, false);
       await deps.credentialStore.set(access);

@@ -51,8 +51,8 @@ test('pending to posted uses provider ID and keeps explicit lineage', () => {
   assert.equal(result.updated, 1);
   assert.equal(result.state.transactions.length, 1);
   assert.equal(result.state.transactions[0].status, 'posted');
-  assert.equal(result.state.transactions[0].pendingId, prior.id);
-  assert.notEqual(result.state.transactions[0].id, prior.id);
+  assert.equal(result.state.transactions[0].id, prior.id);
+  assert.equal(result.state.transactions[0].originalEvidence?.[0].status, 'pending');
   assert.equal(previewCsv(postedCsv, options, result.state.transactions).rows[0].disposition, 'duplicate');
 });
 
@@ -68,7 +68,7 @@ test('missing ID pending matches and cross-source duplicates require review', ()
   const resolved = resolveCsvReview(preview, preview.rows[0].sourceKey!, {action: 'replace-pending', pendingId: prior.id}, [prior]);
   const committed = commitCsv({...emptyState(), transactions: [prior]}, resolved);
   assert.equal(committed.updated, 1);
-  assert.equal(committed.state.transactions[0].pendingId, prior.id);
+  assert.equal(committed.state.transactions[0].id, prior.id);
 });
 
 test('overlapping batches flag identical legitimate rows for explicit resolution', () => {
@@ -114,6 +114,6 @@ test('debit and credit mapping, rules, refunds, splits and reconciliation', () =
   const pending = {...purchase, id: 'pending-1', status: 'pending' as const};
   const posted = {...purchase, id: 'posted-1', status: 'posted' as const};
   const reconciled = reconcilePending([pending, posted], pending.id, posted.id);
-  assert.equal(reconciled.length, 1);
-  assert.equal(reconciled[0].pendingId, pending.id);
+  assert.equal(reconciled.length, 2);
+  assert.equal(reconciled.find(t=>t.id===posted.id)!.pendingId, pending.id);
 });

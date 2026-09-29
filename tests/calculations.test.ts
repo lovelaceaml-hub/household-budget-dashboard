@@ -87,7 +87,7 @@ test('accounting spending excludes transfers and repayments, nets refunds and co
     tx({id:'transfer',kind:'transfer',amountCents:-4_000}),
     tx({id:'wage',kind:'income',amountCents:40_000,givingWithheldCents:4_000}),
   ];
-  s.paychecks[0]={...s.paychecks[0],date:'2026-10-05',received:true,givingWithheldCents:4_000};
+  s.paychecks[0]={...s.paychecks[0],date:'2026-10-05',received:true,netCents:40_000,receiptTransactionId:'wage',givingWithheldCents:4_000};
   const snap=buildSnapshot(s,'2026-10','2026-10-05');
   assert.equal(snap.spendingCents,6_000);
   assert.equal(snap.categories[0].actualCents,6_000);

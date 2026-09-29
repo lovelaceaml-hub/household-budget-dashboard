@@ -32,6 +32,7 @@ export interface PreviewRow {
   sourceKey?: string;
   /** Present only when the same provider ID explicitly links pending to posted. */
   replacesId?: string;
+  approvedSeparate?: boolean;
 }
 export interface CsvPreview { batchId: string; rows: PreviewRow[]; headers: string[]; }
 export interface CommitResult { state: BudgetState; inserted: number; updated: number; skipped: number; }
@@ -162,14 +163,14 @@ export function previewCsv(csv: string, options: CsvOptions, existing: readonly 
       const classification = classifyTransaction(description, amountCents, options.rules);
       const kind = (kindText || classification.kind) as TransactionKind;
       const categoryId = get(record.cells, mapping.categoryId).trim() || classification.categoryId;
-      const transaction: Transaction = {id: '', accountId: options.accountId, date, description, amountCents, currency: 'USD', kind, status, source: 'csv', cashReflected: true, ...(providerId ? {providerId} : {}), ...(categoryId ? {categoryId} : {})};
+      const transaction: Transaction = {id: '', accountId: options.accountId, date, description, amountCents, currency: 'USD', kind, status, source: 'csv', cashReflected: false, cashTreatmentConfirmed:false, ...(providerId ? {providerId} : {}), ...(categoryId ? {categoryId} : {})};
       const baseKey = sourceRowKey(options.sourceId, batchId, transaction);
       const occurrence = (seen.get(baseKey) ?? 0) + 1;
       seen.set(baseKey, occurrence);
       const sourceKey = `${baseKey}:${occurrence}`;
       transaction.id = `tx:${fingerprint(sourceKey)}`;
       transaction.sourceKey = sourceKey;
-      const exact = existing.find(item => item.accountId === transaction.accountId && item.sourceKey === sourceKey);
+      const exact = existing.find(item => item.accountId === transaction.accountId && (item.sourceKey === sourceKey || item.aliases?.some(a=>a.sourceKey===sourceKey)));
       const sameProvider = providerId ? existing.filter(item => item.accountId === transaction.accountId && item.providerId === providerId) : [];
       let disposition: PreviewDisposition = 'ready';
       let reason: string | undefined;
@@ -206,7 +207,7 @@ export function resolveCsvReview(preview: CsvPreview, sourceKey: string, resolut
   if (resolution.action === 'skip') replacement = {...row, disposition: 'duplicate', reason: 'Skipped after review'};
   else if (resolution.action === 'import') {
     if (providerConflict) throw new Error('Provider ID is already in use');
-    replacement = {...row, disposition: 'ready', reason: 'Approved as separate transaction'};
+    replacement = {...row, disposition: 'ready', approvedSeparate:true, reason: 'Approved as separate transaction'};
   } else {
     const prior = existing.find(item => item.id === resolution.pendingId);
     if (!prior || prior.status !== 'pending' || transaction.status !== 'posted' || prior.accountId !== transaction.accountId || prior.amountCents !== transaction.amountCents) throw new Error('Pending match is invalid');
@@ -238,15 +239,15 @@ export function commitCsv(state: BudgetState, preview: CsvPreview, selectedSourc
     if (selected && (!row.sourceKey || !selected.has(row.sourceKey))) { skipped++; continue; }
     if (row.disposition === 'duplicate') { skipped++; continue; }
     if (row.disposition !== 'ready' || !row.transaction) throw new Error(`CSV line ${row.line} requires review or correction`);
-    if (transactions.some(item => item.sourceKey === row.sourceKey && item.accountId === row.transaction!.accountId)) { skipped++; continue; }
+    if (transactions.some(item => (item.sourceKey === row.sourceKey || item.aliases?.some(a=>a.sourceKey===row.sourceKey)) && item.accountId === row.transaction!.accountId)) { skipped++; continue; }
     if (row.replacesId) {
       const at = transactions.findIndex(item => item.id === row.replacesId);
       if (at < 0 || transactions[at].status !== 'pending' || transactions[at].accountId !== row.transaction.accountId || transactions[at].amountCents !== row.transaction.amountCents || (row.transaction.providerId && transactions.some((item, index) => index !== at && item.accountId === row.transaction!.accountId && item.providerId === row.transaction!.providerId))) throw new Error(`CSV line ${row.line} pending match changed`);
-      transactions[at] = {...transactions[at], ...row.transaction, pendingId: row.replacesId};
+      transactions[at] = mergeEvidence(transactions[at], cashTreatment(row.transaction,state));
       updated++;
     } else {
-      if (transactions.some(item => item.id === row.transaction!.id || (row.transaction!.providerId && item.accountId === row.transaction!.accountId && item.providerId === row.transaction!.providerId) || (item.accountId === row.transaction!.accountId && item.status === 'pending' && row.transaction!.status === 'posted' && item.amountCents === row.transaction!.amountCents && normalizedDescription(item.description).toLocaleLowerCase() === normalizedDescription(row.transaction!.description).toLocaleLowerCase() && Math.abs(Date.parse(item.date) - Date.parse(row.transaction!.date)) <= 7 * 86400000))) throw new Error(`CSV line ${row.line} conflicts with current transactions`);
-      transactions.push({...row.transaction}); inserted++;
+      if (transactions.some(item => item.id === row.transaction!.id || (row.transaction!.providerId && item.accountId === row.transaction!.accountId && item.providerId === row.transaction!.providerId) || (!row.approvedSeparate && item.accountId === row.transaction!.accountId && item.status === 'pending' && row.transaction!.status === 'posted' && item.amountCents === row.transaction!.amountCents && normalizedDescription(item.description).toLocaleLowerCase() === normalizedDescription(row.transaction!.description).toLocaleLowerCase() && Math.abs(Date.parse(item.date) - Date.parse(row.transaction!.date)) <= 7 * 86400000))) throw new Error(`CSV line ${row.line} conflicts with current transactions`);
+      transactions.push(cashTreatment(row.transaction,state)); inserted++;
     }
   }
   return {state: {...state, transactions}, inserted, updated, skipped};
@@ -273,5 +274,37 @@ export function reconcilePending(transactions: readonly Transaction[], pendingId
   const pending = transactions.find(item => item.id === pendingId);
   const posted = transactions.find(item => item.id === postedId);
   if (!pending || !posted || pending.id === posted.id || pending.status !== 'pending' || posted.status !== 'posted' || pending.accountId !== posted.accountId || pending.amountCents !== posted.amountCents) throw new Error('Pending and posted transactions do not reconcile');
-  return transactions.filter(item => item.id !== pendingId).map(item => item.id === postedId ? {...item, pendingId} : item);
+  return transactions.map(item => item.id === postedId ? {...item, pendingId} : item);
+}
+
+/** An import cannot assert that a movement after the balance observation is reflected. */
+function cashTreatment(t:Transaction,state:BudgetState):Transaction {
+ const a=state.accounts.find(a=>a.id===t.accountId);
+ const confirmed=!!a?.balanceDate&&t.date<a.balanceDate&&t.status==='posted';
+ return {...t,cashReflected:confirmed,cashTreatmentConfirmed:confirmed};
+}
+export function mergeEvidence(prior:Transaction,incoming:Transaction):Transaction {
+ return {...incoming,id:prior.id,kind:prior.kind,categoryId:prior.categoryId,splits:prior.splits,
+ linkedObligationId:prior.linkedObligationId,transferPairId:prior.transferPairId,pendingId:undefined,reconciliationReviewed:true,
+ aliases:[...(prior.aliases??[]),...(incoming.aliases??[]),...(prior.sourceKey?[{sourceKey:prior.sourceKey}]:[])],
+ originalEvidence:[...(prior.originalEvidence??[]),{date:prior.date,status:prior.status,description:prior.description,source:prior.source}]};
+}
+/** Explicit same-movement decision, preserving local references and original reported evidence. */
+export function mergeTransactionEvidence(state:BudgetState,priorId:string,incomingId:string):BudgetState {
+ const prior=state.transactions.find(t=>t.id===priorId),incoming=state.transactions.find(t=>t.id===incomingId);
+ if(!prior||!incoming||prior.id===incoming.id||prior.accountId!==incoming.accountId||prior.amountCents!==incoming.amountCents||Math.abs(Date.parse(prior.date)-Date.parse(incoming.date))>7*86400000)throw new Error('Movements do not match. Correct the evidence or retain separate entries.');
+ const remap=(id:string|undefined)=>id===incomingId?priorId:id;
+ return {...state,transactions:state.transactions.filter(t=>t.id!==incomingId).map(t=>t.id===priorId?mergeEvidence(prior,incoming):{...t,pendingId:remap(t.pendingId),transferPairId:remap(t.transferPairId)}),
+ obligations:state.obligations.map(o=>({...o,paymentTransactionId:remap(o.paymentTransactionId),occurrencePayments:o.occurrencePayments?.map(x=>({...x,paymentTransactionId:remap(x.paymentTransactionId)}))})),
+ paychecks:state.paychecks.map(p=>({...p,receiptTransactionId:remap(p.receiptTransactionId)}))};
+}
+
+export function linkProviderAccount(state:BudgetState,providerAccountId:string,manualAccountId:string):BudgetState {
+ const source=state.accounts.find(a=>a.id===providerAccountId),target=state.accounts.find(a=>a.id===manualAccountId);
+ if(!source?.providerId||!target||target.providerId||source.id===target.id)throw new Error('Choose a discovered source and an existing manual account.');
+ const remap=(id:string|undefined)=>id===source.id?target.id:id;
+ const transactions=state.transactions.map(t=>({...t,accountId:remap(t.accountId)!}));
+ for(const t of transactions)if(t.source==='simplefin'&&transactions.some(x=>x.id!==t.id&&x.source!=='simplefin'&&x.accountId===t.accountId&&x.amountCents===t.amountCents&&Math.abs(Date.parse(x.date)-Date.parse(t.date))<=7*86400000))t.pendingId='review-required';
+ return {...state,accounts:state.accounts.filter(a=>a.id!==source.id).map(a=>a.id===target.id?{...source,id:target.id,name:target.name,type:target.type,complete:false,error:'Confirm account type, balance and history coverage after linking.',earmarkedCents:target.earmarkedCents}:a),transactions,
+ obligations:state.obligations.map(o=>({...o,accountId:remap(o.accountId),occurrencePayments:o.occurrencePayments?.map(x=>({...x,accountId:remap(x.accountId)}))})),savingsGoals:state.savingsGoals.map(g=>({...g,accountId:remap(g.accountId)}))};
 }

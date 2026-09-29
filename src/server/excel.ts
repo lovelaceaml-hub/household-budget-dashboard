@@ -142,6 +142,7 @@ export async function createWorkbook(snapshot: Snapshot): Promise<Buffer> {
     const category = snapshot.state.categories.find(c => c.id === item.categoryId);
     addRow(budget, [item.name, category?.group ?? UNKNOWN, money(item.plannedCents), money(item.actualCents), money(item.rolloverCents), item.remainingCents == null ? '  Unknown' : { formula: `C${row}-D${row}+E${row}`, result: item.remainingCents / 100 }, item.plannedCents == null ? '  Unknown plan' : snapshot.provisional ? '  Provisional or partial' : '  Computed snapshot']);
   }
+  addRow(budget,['Overall monthly plan','Includes verified rollover',money(snapshot.plannedCents),money(snapshot.spendingCents),0,money(snapshot.remainingCents),'Includes uncategorized spending']);
   finish(budget, [3, 4, 5, 6]);
   const tx = setup(book, 'Transactions', 'Transactions', snapshot, ['Date', 'Account', 'Description', 'Movement', 'Kind', 'Status', 'Category', 'Source', 'Cash reflected', 'Coverage start', 'Coverage end', 'Account complete']);
   for (const item of snapshot.state.transactions) {
@@ -153,7 +154,7 @@ export async function createWorkbook(snapshot: Snapshot): Promise<Buffer> {
   for (const item of snapshot.state.paychecks) {
     const row = paychecks.lastRow!.number + 1;
     const allocated = [...item.allocations,...(item.obligationAllocations??[])].reduce((sum, a) => sum + a.amountCents, 0);
-    addRow(paychecks, [item.date, money(item.netCents), yesNo(item.confirmed), yesNo(item.received), money(item.givingWithheldCents), money(allocated), item.netCents == null ? UNKNOWN : { formula: `B${row}-F${row}`, result: (item.netCents - allocated) / 100 }, [...item.allocations.map(a => `${snapshot.state.categories.find(c => c.id === a.categoryId)?.name ?? UNKNOWN}: ${(a.amountCents / 100).toFixed(2)}`),...(item.obligationAllocations??[]).map(a=>`${snapshot.state.obligations.find(o=>o.id===a.obligationId)?.name??UNKNOWN}: ${(a.amountCents/100).toFixed(2)}`)].join('; ')]);
+    addRow(paychecks, [item.date, money(item.netCents), yesNo(item.confirmed), yesNo(item.received), money(item.givingWithheldCents), money(allocated), item.netCents == null ? UNKNOWN : { formula: `B${row}-F${row}`, result: (item.netCents - allocated) / 100 }, [...item.allocations.map(a => `${snapshot.state.categories.find(c => c.id === a.categoryId)?.name ?? UNKNOWN}: ${(a.amountCents / 100).toFixed(2)}`),...(item.obligationAllocations??[]).map(a=>`${snapshot.state.obligations.find(o=>o.id===a.obligationId||a.obligationId.startsWith(o.id+'@'))?.name??UNKNOWN}: ${(a.amountCents/100).toFixed(2)}`)].join('; ')]);
   }
   finish(paychecks, [2, 5, 6, 7]);
   for (let row = 6; row <= (paychecks.lastRow?.number ?? 5); row++) paychecks.getRow(row).height = 54;
