@@ -220,7 +220,7 @@ export function buildSnapshot(state: BudgetState, month: string, asOf: DateOnly)
   const reserved = sum([unreflected,...reserve,buffer,essentials]);
   const available = cash === null || missing.length ? null : money(cash - reserved, 'available cash');
   const monthTxs = txs.filter(t => t.date.slice(0,7) === month);
-  const incomeTxs = monthTxs.filter(t => t.kind === 'income');
+  const incomeTxs = monthTxs.filter(t => t.kind === 'income' && ['posted','bank-cleared','creditor-posted'].includes(t.status));
   const income = incomeTxs.length ? sum(incomeTxs.map(t => Math.max(0, money(t.amountCents, 'income')))) : sum(state.paychecks.filter(p => p.date.slice(0,7) === month && p.received && p.netCents !== null).map(p => money(p.netCents!, 'received paycheck')));
   const spent = sum(monthTxs.map(spendingAmount));
   const postedCashOut = monthTxs.filter(t => t.status === 'posted' && t.amountCents < 0 && state.accounts.some(a => a.id === t.accountId && cashTypes.has(a.type)));
@@ -232,7 +232,7 @@ export function buildSnapshot(state: BudgetState, month: string, asOf: DateOnly)
   const credit = state.debts.filter(d => d.kind === 'credit');
   const limit = credit.some(d => d.creditLimitCents === null || d.balanceCents === null) ? null : sum(credit.map(d => money(d.creditLimitCents!, 'credit limit')));
   const utilization = limit && limit > 0 ? sum(credit.map(d => money(d.balanceCents!, 'credit balance'))) / limit * 100 : null;
-  const savings = sum(monthTxs.filter(t => t.kind === 'transfer' && state.accounts.some(a => a.id === t.accountId && a.type === 'savings') && t.amountCents > 0).map(t => money(t.amountCents, 'savings transfer')));
+  const savings = sum(monthTxs.filter(t => t.kind === 'transfer' && ['posted','bank-cleared','creditor-posted'].includes(t.status) && state.accounts.some(a => a.id === t.accountId && a.type === 'savings') && t.amountCents > 0).map(t => money(t.amountCents, 'savings transfer')));
   return {asOf,month,state,categories,cashCents:cash,reservedCents:reserved,availableCents:available,safeToPay:available !== null && available >= 0,missingEvidence:[...new Set(missing)],nextPayday,upcomingObligations:upcoming,incomeCents:income,spendingCents:spent,debtPaymentsCents:debtPayments,cashOutCents:cashOut,givingCents:giving,savingsCents:savings,forecast:forecast(state,month),debtTotalCents:debtTotal,utilizationPercent:utilization,provisional:missing.length > 0};
 }
 
