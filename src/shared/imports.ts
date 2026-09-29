@@ -184,7 +184,7 @@ export function previewCsv(csv: string, options: CsvOptions, existing: readonly 
       } else {
         const similar = existing.filter(item => item.accountId === transaction.accountId && sameMovement(item, transaction));
         const pendingCandidate = existing.some(item => item.accountId === transaction.accountId && item.status === 'pending' && status === 'posted' && item.amountCents === amountCents && normalizedDescription(item.description).toLocaleLowerCase() === description.toLocaleLowerCase() && Math.abs(Date.parse(item.date) - Date.parse(date)) <= 7 * 86400000);
-        if (pendingCandidate || similar.some(item => item.sourceKey !== sourceKey)) {
+        if (existing.some(item=>item.accountId===transaction.accountId&&item.amountCents===transaction.amountCents&&Math.abs(Date.parse(item.date)-Date.parse(transaction.date))<=7*86400000) || pendingCandidate || similar.some(item => item.sourceKey !== sourceKey)) {
           disposition = 'review'; reason = 'Possible match from another batch, source or pending state';
         }
         if (providerId && rows.some(item => item.transaction?.providerId === providerId && item.transaction.accountId === transaction.accountId)) {
@@ -210,7 +210,7 @@ export function resolveCsvReview(preview: CsvPreview, sourceKey: string, resolut
     replacement = {...row, disposition: 'ready', approvedSeparate:true, reason: 'Approved as separate transaction'};
   } else {
     const prior = existing.find(item => item.id === resolution.pendingId);
-    if (!prior || prior.status !== 'pending' || transaction.status !== 'posted' || prior.accountId !== transaction.accountId || prior.amountCents !== transaction.amountCents) throw new Error('Pending match is invalid');
+    if (!prior || transaction.status !== 'posted' || prior.accountId !== transaction.accountId || prior.amountCents !== transaction.amountCents) throw new Error('Pending match is invalid');
     if (providerConflict && !existing.some(item => item.id === prior.id && item.providerId === transaction.providerId)) throw new Error('Provider ID belongs to another transaction');
     replacement = {...row, disposition: 'ready', reason: 'Pending match approved', replacesId: prior.id, transaction: {...transaction, pendingId: prior.id}};
   }
@@ -242,7 +242,7 @@ export function commitCsv(state: BudgetState, preview: CsvPreview, selectedSourc
     if (transactions.some(item => (item.sourceKey === row.sourceKey || item.aliases?.some(a=>a.sourceKey===row.sourceKey)) && item.accountId === row.transaction!.accountId)) { skipped++; continue; }
     if (row.replacesId) {
       const at = transactions.findIndex(item => item.id === row.replacesId);
-      if (at < 0 || transactions[at].status !== 'pending' || transactions[at].accountId !== row.transaction.accountId || transactions[at].amountCents !== row.transaction.amountCents || (row.transaction.providerId && transactions.some((item, index) => index !== at && item.accountId === row.transaction!.accountId && item.providerId === row.transaction!.providerId))) throw new Error(`CSV line ${row.line} pending match changed`);
+      if (at < 0 || transactions[at].accountId !== row.transaction.accountId || transactions[at].amountCents !== row.transaction.amountCents || (row.transaction.providerId && transactions.some((item, index) => index !== at && item.accountId === row.transaction!.accountId && item.providerId === row.transaction!.providerId))) throw new Error(`CSV line ${row.line} pending match changed`);
       transactions[at] = mergeEvidence(transactions[at], cashTreatment(row.transaction,state));
       updated++;
     } else {

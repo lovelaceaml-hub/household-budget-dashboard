@@ -54,6 +54,8 @@ test('pending to posted uses provider ID and keeps explicit lineage', () => {
   assert.equal(result.state.transactions[0].id, prior.id);
   assert.equal(result.state.transactions[0].originalEvidence?.[0].status, 'pending');
   assert.equal(previewCsv(postedCsv, options, result.state.transactions).rows[0].disposition, 'duplicate');
+  assert.equal(previewCsv(pendingCsv, options, result.state.transactions).rows[0].disposition, 'duplicate');
+  for(const csv of [pendingCsv+postedCsv.split('\n').slice(1).join('\n'),postedCsv+pendingCsv.split('\n').slice(1).join('\n')]) { const overlap=previewCsv(csv,options,result.state.transactions); assert.ok(overlap.rows.every(r=>r.disposition==='review'||r.disposition==='duplicate'));let reviewed=overlap;for(const row of overlap.rows.filter(r=>r.disposition==='review'))reviewed=resolveCsvReview(reviewed,row.sourceKey!,{action:'skip'},result.state.transactions);const replayed=commitCsv(result.state,reviewed).state;assert.deepEqual(replayed.transactions,result.state.transactions);assert.equal(replayed.transactions[0].status,'posted'); }
 });
 
 test('missing ID pending matches and cross-source duplicates require review', () => {

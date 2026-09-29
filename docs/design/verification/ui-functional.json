@@ -1,5 +1,6 @@
 {
   "fixtureOnly": true,
+  "interactionBoundary": "Native dropdowns use selectOption after focus checks; text typing, Tab, Space and Enter use keyboard events. Not an exclusively keyboard-driven or human test.",
   "views": [
     {
       "view": "today",
@@ -43,9 +44,14 @@
     }
   ],
   "journey": [
-    "Categories persisted; paycheck bill links persisted without marking bills paid",
-    "Editable XLSX downloaded through authenticated API",
-    "Reload retained categorization; keyboard focus is visible"
+    "Browser CSV preview (native dropdowns via selectOption), ambiguous separate-import approval and commit; prior category undo removed; six records preserved after refresh",
+    "Keyboard typed negative split amounts digit by digit and persisted exact signed cents",
+    "Browser category review and dated paycheck allocations persisted without marking bills paid",
+    "Export saved only in configured synthetic private output; no automatic browser copy",
+    "Only explicit browser-copy action created a download",
+    "Weekly checklist created and completed with persisted date by keyboard",
+    "November occurrence payment persisted independently while October schedule anchor/status remained intact",
+    "Reload retained imported rows, split evidence and visible keyboard focus; no human usability test claimed"
   ],
   "pageErrors": []
 }

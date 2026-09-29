@@ -10,11 +10,11 @@ The signature details remain the chronological upcoming-bills panel, a dominant 
 
 ## Verification
 
-- `npm run build`: production build passes, approximately 101 KB compressed initial JavaScript and 3.4 KB compressed CSS.
-- `npm test`: 50 behavioral tests covering calculations, status transitions, missing evidence, CSV reconciliation, protected API, persistence, SimpleFIN mock failures/limits and encrypted recovery.
+- `npm run build`: production build passes, approximately 105 KB compressed initial JavaScript and 3.4 KB compressed CSS.
+- `npm test`: 72 behavioral tests covering calculations, status transitions, missing evidence, CSV reconciliation, protected API, persistence, SimpleFIN mock failures/limits and encrypted recovery.
 - `npm run ui:verify`: isolated synthetic service; categories, paycheck allocations without marking bills paid, workbook download, reload, visible keyboard focus, eight screens with no phone overflow and zero automated WCAG A/AA violations.
 - `npm run design:verify -- --target-base-url http://127.0.0.1:4321`: all seven cases pass, primary desktop and phone plus empty/loading/error/success at 0.000 percent to report precision, decisive transactions phone 0.002 percent. Approved maximum is 1 percent, no masks, no replaced references.
-- `npm run performance:verify -- --target-base-url http://127.0.0.1:4321`: see [performance evidence](design/verification/performance/report.md) for phone/desktop first and repeat visits. Latest phone first visit: LCP 920 ms, INP 88 ms, CLS 0, primary data 1375.7 ms. Four separate process cold starts: 477, 237, 241, 243 ms. Single-user load matches the approved Mac-only hosting contract; the copied checker accepts one user for this project rather than claiming a 50-user test.
+- `npm run performance:verify -- --target-base-url http://127.0.0.1:4321`: see [performance evidence](design/verification/performance/report.md) for phone/desktop first and repeat visits. The linked report records the latest corrected-build phone and desktop metrics. Four separate process cold starts: 343, 226, 244, 248 ms. Single-user load matches the approved Mac-only hosting contract; the copied checker accepts one user for this project rather than claiming a 50-user test.
 - Dependency audit: zero reported vulnerabilities. ExcelJS uses the UUID v4 API with a fixed supported dependency override.
 
 ## Workbook and recovery
@@ -23,6 +23,8 @@ Ten synthetic workbook tabs were rendered and inspected, including the complete 
 
 Encrypted logical SQLite backup and restore are tested without plaintext database snapshots. Integrity/schema validation, monotonic revision, retained recovery and persistent request budgets are checked. Root additionally verified the actual private initial backup by restoring into memory and comparing state hashes, without disclosing values. No bank is connected and no live SimpleFIN request or setup-token claim occurred during implementation.
 
-## Remaining release gate
+## Single review and correction phase
 
-One independent GPT-6 Astra high source and evidence review is still pending. Its enforced privacy boundary prevents interactive access to the app. The agent primary journey passed, and Anthony confirmed the working direction and workflow. No independent human first-use task test is claimed. This report records implementation evidence, not final review approval. Any accepted findings will be corrected and affected checks rerun without an additional review round, per the approved plan.
+The one independent GPT-6 Astra high source and evidence review completed with 8 blocking, 15 important and 1 optional finding. All were assessed and corrected in one phase; no second reviewer ran. The private correction matrix links each finding to changes and regression evidence. Root controls actual service restart and private recovery verification.
+
+The expanded agent browser flow imports a CSV, explicitly resolves an ambiguous row, commits it, verifies old Undo cannot remove the imported rows, types negative splits digit by digit, saves dated paycheck assignments and monthly plans, completes a checklist, and exports a private workbook. No download occurs until the separate browser-copy action. Native dropdown values use selectOption after focusability checks; text, Tab, Space and Enter use keyboard events. This is a full browser workflow with keyboard checks, not an exclusively keyboard-driven or human first-use test. Anthony confirmed the working direction and workflow before the correction phase.

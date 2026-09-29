@@ -37,3 +37,15 @@ Keep access to the Mac Keychain when migrating machines. A backup without its en
 5. In Review + Export, export the current editable workbook or create an encrypted backup. Restoring requires selecting an existing verified backup and checking the replacement confirmation. The current dashboard is backed up before replacement.
 
 If a save says the budget changed, your edits remain visible. Choose Discard edits and load latest to recover, then reapply the intended change. The current app is a single-household workspace; separate tabs can conflict.
+
+## Dated payments, receipt matching, and recovery
+
+In Bills, edit a schedule and open **Dated funding and payments** to record each installment or monthly payment separately. The original recurrence date stays unchanged. A cancel-by date is a reminder; only a confirmed service end stops renewals. Link payments from the correct funding account. A partial payment leaves the remaining amount protected.
+
+Imported or manually entered movements may need a cash-treatment decision. In Transactions, open the detailed editor and confirm whether the movement is already included in the dated balance. Review suspected duplicates using **Merge same movement** only when both records describe one movement; the earlier local identity and reported evidence are retained. Different amounts need correction or separate entries. A discovered bank source can be linked to an existing manual account under Connections, followed by coverage and transaction review.
+
+Link a received paycheck to its matching income transaction in Manage paychecks. Other received paychecks continue to count, while future receipts do not count in an earlier snapshot. Monthly rollover can be entered only against verified unused prior-month funds, after enabling the category's rollover option. The overall monthly remaining amount includes uncategorized spending.
+
+Review includes editable weekly and monthly checklists. Marking a task records the chosen snapshot date. A new period requires a new completion. Undo is unavailable after newer records arrive or an import commits, protecting those records from an older edit.
+
+Export saves the workbook in the configured private output folder. **Show saved file in Finder** reveals that original. **Download a browser copy** is a separate choice and follows the browser's download destination.

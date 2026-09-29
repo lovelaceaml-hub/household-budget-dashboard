@@ -1,3 +1,4 @@
+import {occurrencesBetween,daysInMonth} from '../shared/calculations.js';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import type { Snapshot, Obligation } from '../shared/domain.js';
@@ -70,11 +71,12 @@ function finish(sheet: Sheet, moneyColumns: number[] = [], headerRow = 4): void 
   });
 }
 function obligationSheet(book: ExcelJS.Workbook, snapshot: Snapshot, type: Obligation['type'], name: string): void {
-  const sheet = setup(book, name, name, snapshot, ['Name', 'Due date', 'Amount', 'Funded', 'Unfunded', 'Status', 'Confirmed', 'Autopay', 'Frequency', 'Account', 'Renewal', 'Cancel by', 'Previous amount', 'Remaining installments', 'Cash reflected', 'Source date', 'Source note']);
-  const matches = snapshot.state.obligations.filter(item => item.type === type);
+  const sheet = setup(book, name, name, snapshot, ['Name', 'Due date', 'Amount', 'Funded', 'Unfunded', 'Status', 'Confirmed', 'Autopay', 'Frequency', 'Account', 'Renewal', 'Cancel by', 'Previous amount', 'Remaining installments', 'Cash reflected', 'Source date', 'Source note', 'Confirmed service end']);
+  const matches = snapshot.state.obligations.filter(item => item.type === type).flatMap(item=>occurrencesBetween(item,`${snapshot.month}-01`,`${snapshot.month}-${daysInMonth(snapshot.month)}`));
+  for (const old of snapshot.upcomingObligations.filter(o=>o.type===type&&o.dueDate<`${snapshot.month}-01`)) if(!matches.some(o=>o.id===old.id))matches.push(old);
   for (const item of matches) {
     const row = sheet.lastRow!.number + 1;
-    addRow(sheet, [item.name, item.dueDate, money(item.amountCents), money(item.fundedCents), item.amountCents == null ? UNKNOWN : { formula: `C${row}-D${row}`, result: (item.amountCents - item.fundedCents) / 100 }, item.status, yesNo(item.confirmed), yesNo(item.autopay), item.recurrence, snapshot.state.accounts.find(account => account.id === item.accountId)?.name ?? UNKNOWN, date(item.renewalDate), date(item.cancellationDate), money(item.previousAmountCents), item.installmentsRemaining ?? UNKNOWN, yesNo(item.cashReflected), date(item.sourceDate), item.sourceNote ?? UNKNOWN]);
+    addRow(sheet, [item.name, item.dueDate, money(item.amountCents), money(item.fundedCents), item.amountCents == null ? UNKNOWN : { formula: `C${row}-D${row}`, result: (item.amountCents - item.fundedCents) / 100 }, item.status, yesNo(item.confirmed), yesNo(item.autopay), item.recurrence, snapshot.state.accounts.find(account => account.id === item.accountId)?.name ?? UNKNOWN, date(item.renewalDate), date(item.cancellationDate), money(item.previousAmountCents), item.installmentsRemaining ?? UNKNOWN, yesNo(item.cashReflected), date(item.sourceDate), item.sourceNote ?? UNKNOWN, date(item.serviceEndDate)]);
   }
   finish(sheet, [3, 4, 5, 13]);
 }
@@ -144,10 +146,10 @@ export async function createWorkbook(snapshot: Snapshot): Promise<Buffer> {
   }
   addRow(budget,['Overall monthly plan','Includes verified rollover',money(snapshot.plannedCents),money(snapshot.spendingCents),0,money(snapshot.remainingCents),'Includes uncategorized spending']);
   finish(budget, [3, 4, 5, 6]);
-  const tx = setup(book, 'Transactions', 'Transactions', snapshot, ['Date', 'Account', 'Description', 'Movement', 'Kind', 'Status', 'Category', 'Source', 'Cash reflected', 'Coverage start', 'Coverage end', 'Account complete']);
+  const tx = setup(book, 'Transactions', 'Transactions', snapshot, ['Date', 'Account', 'Description', 'Movement', 'Kind', 'Status', 'Category', 'Source', 'Cash reflected', 'Coverage start', 'Coverage end', 'Account complete','Cash treatment confirmed','Original movement evidence']);
   for (const item of snapshot.state.transactions) {
     const account = snapshot.state.accounts.find(a => a.id === item.accountId);
-    addRow(tx, [item.date, account?.name ?? UNKNOWN, item.description, money(item.amountCents), item.kind, item.status, snapshot.state.categories.find(c => c.id === item.categoryId)?.name ?? UNKNOWN, item.source, yesNo(item.cashReflected), date(account?.coverageStart), date(account?.coverageEnd), account ? yesNo(account.complete) : UNKNOWN]);
+    addRow(tx, [item.date, account?.name ?? UNKNOWN, item.description, money(item.amountCents), item.kind, item.status, snapshot.state.categories.find(c => c.id === item.categoryId)?.name ?? UNKNOWN, item.source, yesNo(item.cashReflected), date(account?.coverageStart), date(account?.coverageEnd), account ? yesNo(account.complete) : UNKNOWN,yesNo(item.cashTreatmentConfirmed!==false),(item.originalEvidence??[]).map(e=>`${e.date}: ${e.source} ${e.status}, ${e.description}`).join('; ')]);
   }
   finish(tx, [4]);
   const paychecks = setup(book, 'Paychecks', 'Paycheck plan', snapshot, ['Date', 'Net', 'Confirmed', 'Received', 'Giving withheld', 'Allocated', 'Unallocated', 'Allocations']);
