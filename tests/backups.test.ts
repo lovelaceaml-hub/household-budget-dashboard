@@ -85,3 +85,5 @@ test('sync metadata containing a credential is never archived', () => {
     assert.deepEqual(readdirSync(f.dir), []);
   } finally { f.cleanup(); }
 });
+
+test('restore cannot reset the persisted provider request budget',()=>{const f=fixture();try{f.db.prepare('UPDATE sync_meta SET payload=? WHERE id=1').run(JSON.stringify({attemptDays:{'2026-10-01':2}}));const backup=createEncryptedBackup(f.db,f.options);f.db.prepare('UPDATE sync_meta SET payload=? WHERE id=1').run(JSON.stringify({attemptDays:{'2026-10-01':24},lastAttempt:'2026-10-01T12:00:00Z'}));restoreEncryptedBackup(f.db,backup.path,f.options);const meta=JSON.parse((f.db.prepare('SELECT payload FROM sync_meta WHERE id=1').get() as {payload:string}).payload);assert.equal(meta.attemptDays['2026-10-01'],24);assert.equal(meta.lastAttempt,'2026-10-01T12:00:00Z');}finally{f.cleanup();}});

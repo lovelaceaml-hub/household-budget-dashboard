@@ -3,7 +3,7 @@ import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {BudgetDatabase,ConflictError}from './database.js';
-import {ValidationError,validMonth,validDate}from '../shared/validation.js';
+import {ValidationError,validMonth,validDate,localToday}from '../shared/validation.js';
 import type {BudgetState,Snapshot}from '../shared/domain.js';
 export interface ServerOptions { database:BudgetDatabase; port?:number; distDir?:string; snapshot?:(state:BudgetState,month:string,asOf:string)=>Snapshot; extraRoute?:(request:IncomingMessage,response:ServerResponse,url:URL,body:unknown)=>Promise<boolean>; }
 const token=()=>randomBytes(32).toString('hex');
@@ -20,7 +20,7 @@ if(!['GET','HEAD'].includes(req.method??'')){const csrf=req.headers['x-budget-cs
 let body:unknown=undefined;if(!['GET','HEAD'].includes(req.method??'')){const chunks:Buffer[]=[];let length=0;for await(const chunk of req){length+=chunk.length;if(length>10*1024*1024){reply(res,413,{error:'Import is too large'});return;}chunks.push(chunk);}try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw new ValidationError();}}
 if(req.method==='GET'&&url.pathname==='/api/state'){reply(res,200,options.database.load());return;}
 if(req.method==='PUT'&&url.pathname==='/api/state'){const value=body as {state:unknown;revision:number};reply(res,200,options.database.save(value?.state,value?.revision));return;}
-if(req.method==='GET'&&url.pathname==='/api/snapshot'&&options.snapshot){const asOf=url.searchParams.get('asOf')??new Date().toISOString().slice(0,10);const month=url.searchParams.get('month')??asOf.slice(0,7);if(!validDate(asOf)||!validMonth(month))throw new ValidationError();reply(res,200,options.snapshot(options.database.load().state,month,asOf));return;}
+if(req.method==='GET'&&url.pathname==='/api/snapshot'&&options.snapshot){const asOf=url.searchParams.get('asOf')??localToday();const month=url.searchParams.get('month')??asOf.slice(0,7);if(!validDate(asOf)||!validMonth(month))throw new ValidationError();reply(res,200,options.snapshot(options.database.load().state,month,asOf));return;}
 if(options.extraRoute&&await options.extraRoute(req,res,url,body))return;
 if(req.method==='GET'&&!url.pathname.startsWith('/api/')){let relative=decodeURIComponent(url.pathname).replace(/^\/+/, '');if(!relative||!extname(relative))relative='index.html';const path=resolve(dist,relative);if(!path.startsWith(dist+sep)){reply(res,404,{error:'Not found'});return;}try{if(!(await stat(path)).isFile())throw Error();const content=await readFile(path);const types:Record<string,string>={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};res.writeHead(200,{'Content-Type':types[extname(path)]??'application/octet-stream'});res.end(content);}catch{res.writeHead(503,{'Content-Type':'text/plain'});res.end('The private budget service is ready. Its approved interface is being prepared.');}return;}
 reply(res,404,{error:'Not found'});

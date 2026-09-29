@@ -162,7 +162,7 @@ function forecast(state: BudgetState, month: string): ForecastMonth[] {
     }));
     const uncategorizedBills = sum(projected.filter(o => !o.categoryId && o.amountCents !== null).map(o => money(o.amountCents!, 'obligation')));
     const net = money(income - unbilledPlan - billedCategoryNeed - uncategorizedBills, 'forecast net');
-    const incomplete = !state.settings.incomeComplete || !state.settings.billsComplete || !checks.length || checks.some(p => !p.confirmed || p.netCents === null) || projected.some(o => !o.confirmed || o.amountCents === null) || lines.some(b => b.plannedCents === null) || (i === 0 && !periodCovered(state, m, end));
+    const incomplete = !state.settings.incomeComplete || !state.settings.billsComplete || !checks.length || checks.some(p => !p.confirmed || p.netCents === null) || projected.some(o => !o.confirmed || o.amountCents === null) || lines.some(b => b.plannedCents === null) || state.categories.some(c => !lines.some(b => b.categoryId === c.id)) || (i === 0 && !periodCovered(state, m, end));
     return {month:m,incomeCents:income,obligationsCents:obligations,plannedCents:planned,netCents:net,incomplete};
   });
 }
@@ -178,7 +178,7 @@ export function buildSnapshot(state: BudgetState, month: string, asOf: DateOnly)
   const txs = effectiveTransactions(state, asOf);
   if (txs.some(t => t.pendingId === 'review-required')) missing.push('Pending and posted transaction match needs review');
   const categories = monthlyCategories(state, month, asOf, txs, missing);
-  const nextPayday = state.paychecks.filter(p => p.date >= asOf && p.confirmed && p.netCents !== null).map(p => p.date).sort()[0] ?? null;
+  const nextPayday = state.paychecks.filter(p => p.date >= asOf && !p.received && p.confirmed && p.netCents !== null).map(p => p.date).sort()[0] ?? null;
   if (!nextPayday) missing.push('Next confirmed payday missing');
   const horizon = nextPayday ?? dateFromDay(dayNumber(asOf) + 30);
   const oldestDue = state.obligations.map(o => o.dueDate).sort()[0];

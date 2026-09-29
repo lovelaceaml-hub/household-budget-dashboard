@@ -228,7 +228,12 @@ export function restoreEncryptedBackup(db: DatabaseSync, backupPath: string, opt
     const recoveryBackup = writeBackup(dir, current, key, 'pre-restore');
     const restoredRevision = Math.max(current.revision, target.revision) + 1;
     db.prepare('UPDATE state SET payload = ?, revision = ? WHERE id = 1').run(JSON.stringify(target.state), restoredRevision);
-    db.prepare('UPDATE sync_meta SET payload = ? WHERE id = 1').run(JSON.stringify(target.syncMeta));
+    const currentMeta = current.syncMeta as Record<string, any>;
+    const restoredMeta = target.syncMeta as Record<string, any>;
+    const days = new Set([...Object.keys(currentMeta.attemptDays ?? {}), ...Object.keys(restoredMeta.attemptDays ?? {})]);
+    restoredMeta.attemptDays = Object.fromEntries([...days].map(day => [day, Math.max(currentMeta.attemptDays?.[day] ?? 0, restoredMeta.attemptDays?.[day] ?? 0)]));
+    if (currentMeta.lastAttempt && (!restoredMeta.lastAttempt || currentMeta.lastAttempt > restoredMeta.lastAttempt)) restoredMeta.lastAttempt = currentMeta.lastAttempt;
+    db.prepare('UPDATE sync_meta SET payload = ? WHERE id = 1').run(JSON.stringify(restoredMeta));
     db.exec('COMMIT');
     return { revision: restoredRevision, recoveryBackup };
   } catch (error) {
