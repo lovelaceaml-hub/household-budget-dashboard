@@ -6,7 +6,9 @@ Goal: Give Anthony one private place to plan each paycheck, track monthly spendi
 
 The selected Money Desk design is implemented in a separate local React application with SQLite, protected local requests, SimpleFIN integration, CSV/manual entry, planning and record screens, ten-sheet Excel exports, encrypted backups, and a user LaunchAgent. The actual local app is running. Source-checked starting records and the initial workbook are provisional because current cash, income and obligations remain incomplete. The existing Family Budget app was not changed. Live SimpleFIN authorization remains Anthony's action.
 
-The seven approved visual comparisons pass. All eight screens passed automated accessibility checks; phone overflow, saved edits after reload, keyboard focus and workbook download were checked with fictional data. Workbook render, formula recalculation and encrypted restore evidence were collected. Production-build performance now passes on phone and desktop with first and repeat visits, no measured layout shift, and four separately measured cold starts. The one final independent review, any corrections, and private source backup remain pending at this checkpoint.
+The single substantive Astra high review found 24 issues. All were corrected by the coordinator and two disjoint Sol writers; 72 behavioral tests, the production build, seven frozen comparisons, eight accessibility checks and the full import-budget-export flow pass. No second review occurred. The original saved-state fingerprint remains unchanged. New real Excel export readback passes; fictional scenario recalculation, all ten sheet renders and encrypted restore were verified. The actual service is reopened and read-only startup passes. Private source backup is recorded in the final Build log.
+
+Browser checks are agent execution, not a human no-instructions test. Text input, Tab, Space and Enter used real keyboard events; native dropdowns used selectOption after focus checks because headless arrow selection did not commit reliably. This limitation is explicit rather than described as full keyboard-only verification.
 
 ## Decisions and lessons
 
@@ -16,7 +18,7 @@ Protected document routes require a separate non-sensitive health endpoint for a
 
 ## Routing
 
-Requested: controller and coordinator GPT-6 Astra medium, writers GPT-6 Sol medium, critic GPT-6 Sol xhigh, supporting fidelity tooling GPT-6 Luna max, one final GPT-6 Astra high reviewer. Implementation lanes followed these assignments. No Terra or non-GPT-6 provider was used. Final review execution is recorded separately when completed.
+Requested: controller and coordinator GPT-6 Astra medium, writers GPT-6 Sol medium, critic GPT-6 Sol xhigh, supporting fidelity tooling GPT-6 Luna max, one final GPT-6 Astra high reviewer. Implementation lanes followed these assignments. No Terra or non-GPT-6 provider was used. The single substantive final review and corrections are recorded in the private run records.
 
 ## Survey
 
