@@ -1,0 +1,13 @@
+# Shared implementation interfaces
+
+Goal: Give Anthony one private place to plan each paycheck, track monthly spending, manage upcoming obligations, and measure debt and savings progress.
+
+Types: src/shared/domain.ts is coordinator-owned. All money integer USD cents, signed transaction account movement. Spending is negative expense/giving movement and refund offsets. Transfer/card-payment/bnpl-payment do not count as spending. Unknown amounts are null, completeness explicit. Never write source data or credentials into source/tests/logs.
+
+Local origin http://127.0.0.1:4317. Runtime ~/Library/Application Support/Household Budget Dashboard. SQLite budget.sqlite. Server authenticates per-launch browser session by HttpOnly SameSite Strict cookie; mutations require exact Origin plus X-Budget-CSRF header obtained from GET /api/session. Host exact 127.0.0.1:4317. No CORS. Bootstrap launch secret goes in URL fragment, exchanged at POST /api/session and never logged. API GET /api/state; PUT /api/state with {state,revision}; GET /api/snapshot?month=YYYY-MM&asOf=YYYY-MM-DD. State responses {state,revision}. Stale revision returns 409. Additional routes wired by coordinator after modules land.
+
+Owned modules: calculation lane src/shared/calculations.ts exports buildSnapshot(state,month,asOf), date helpers and scenarios, with tests/calculations.test.ts. Transaction lane src/shared/imports.ts exports CSV preview/commit helpers and validation/reconciliation pure functions, tests/imports.test.ts. SimpleFIN lane src/server/simplefin.ts with injected persistence/credential/fetch dependencies, tests/simplefin.test.ts. Excel lane src/server/excel.ts exports async createWorkbook(snapshot):Promise<Buffer> and tests/excel.test.ts. Operations lane scripts/** and src/server/backups.ts plus tests/backups.test.ts. Coordinator owns validation, database, HTTP, package/config and shared types. Changes to shared types require coordinator message, never concurrent edits.
+
+SimpleFIN contract: createSyncService dependencies loadState, saveState, loadSyncMeta, saveSyncMeta, credentialStore(get/set/delete), fetch; implementation can export own types. Runtime sync metadata persisted in SQLite separate from financial state. Must enforce <=24 attempted account requests/UTC day persisted, <=90 day window with five-day overlap, preserve state on partial failure, safe errors. Credentials only Keychain. Tests fake network and credentials. No live bank access.
+
+No production UI until explicit approved visual target. Excel consumes Snapshot. Database backing up uses SQLite backup into a clean destination, never live file copying. No real data in repo or tests.
