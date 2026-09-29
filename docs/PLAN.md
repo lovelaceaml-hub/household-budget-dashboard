@@ -32,3 +32,5 @@ Duplicates/pending transitions/transfers/card and BNPL payments/refunds/giving/p
 
 ## Build log
 - 2026-09-29: User requested implementation of the approved plan. Source folder created fresh; no prior changes. Existing financial apps untouched. Visual fallback decision pending because Stitch generator only offers Gemini and user requires GPT-6.
+
+- 2026-09-29: User explicitly selected local browser previews instead of Stitch. Sol medium designer in isolated worktree; no production UI authorization yet. Sol XHigh critic completed read-only critique. Accepted rulings sent to coordinator: balance basis and pending holds, per-account completeness, duplicate/replacement policy, clamp recurrence without bank-day assumptions, atomic cursor/rate persistence, encrypted consistent snapshots, immutable Excel export and protected private GET routes.

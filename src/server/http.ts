@@ -1,0 +1,27 @@
+import http, {type IncomingMessage,type ServerResponse} from 'node:http';
+import {randomBytes,timingSafeEqual} from 'node:crypto';
+import {readFile,stat} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+import {BudgetDatabase,ConflictError}from './database.js';
+import {ValidationError,validMonth,validDate}from '../shared/validation.js';
+import type {BudgetState,Snapshot}from '../shared/domain.js';
+export interface ServerOptions { database:BudgetDatabase; port?:number; distDir?:string; snapshot?:(state:BudgetState,month:string,asOf:string)=>Snapshot; extraRoute?:(request:IncomingMessage,response:ServerResponse,url:URL,body:unknown)=>Promise<boolean>; }
+const token=()=>randomBytes(32).toString('hex');
+export function createBudgetServer(options:ServerOptions){const sessions=new Map<string,{csrf:string;expires:number}>();const port=options.port??4317;const origin=`http://127.0.0.1:${port}`;const dist=resolve(options.distDir??'dist');
+function reply(res:ServerResponse,status:number,data:unknown){res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data));}
+const server=http.createServer(async(req,res)=>{res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");res.setHeader('X-Frame-Options','DENY');
+try{if(req.headers.host!==`127.0.0.1:${port}`){reply(res,403,{error:'Local host required'});return;}const url=new URL(req.url??'/',origin);if(url.origin!==origin){reply(res,403,{error:'Local request required'});return;}const site=req.headers['sec-fetch-site'];if(site==='cross-site'||site==='same-site'){reply(res,403,{error:'Direct local access required'});return;}if(req.headers.origin&&req.headers.origin!==origin){reply(res,403,{error:'Local origin required'});return;}
+let cookie=/budget_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie??'')?.[1];let session=cookie?sessions.get(cookie):undefined;if(session&&session.expires<Date.now()){sessions.delete(cookie!);session=undefined;}
+// Browser-generated Fetch Metadata cannot be forged by a remote web page.
+if(!session&&req.method==='GET'&&url.pathname==='/'&&site==='none'&&req.headers['sec-fetch-mode']==='navigate'&&req.headers['sec-fetch-dest']==='document'){cookie=token();session={csrf:token(),expires:Date.now()+12*60*60*1000};sessions.set(cookie,session);res.setHeader('Set-Cookie',`budget_session=${cookie}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200`);}
+if(!session){reply(res,401,{error:'Open this app directly from its local launcher'});return;}
+if(req.method==='GET'&&url.pathname==='/api/session'){reply(res,200,{csrf:session.csrf});return;}
+if(!['GET','HEAD'].includes(req.method??'')){const csrf=req.headers['x-budget-csrf'];if(req.headers.origin!==origin||typeof csrf!=='string'||csrf.length!==session.csrf.length||!timingSafeEqual(Buffer.from(csrf),Buffer.from(session.csrf))){reply(res,403,{error:'Request protection failed'});return;}if(req.headers['content-type']!=='application/json'){reply(res,415,{error:'JSON required'});return;}}
+let body:unknown=undefined;if(!['GET','HEAD'].includes(req.method??'')){const chunks:Buffer[]=[];let length=0;for await(const chunk of req){length+=chunk.length;if(length>10*1024*1024){reply(res,413,{error:'Import is too large'});return;}chunks.push(chunk);}try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw new ValidationError();}}
+if(req.method==='GET'&&url.pathname==='/api/state'){reply(res,200,options.database.load());return;}
+if(req.method==='PUT'&&url.pathname==='/api/state'){const value=body as {state:unknown;revision:number};reply(res,200,options.database.save(value?.state,value?.revision));return;}
+if(req.method==='GET'&&url.pathname==='/api/snapshot'&&options.snapshot){const asOf=url.searchParams.get('asOf')??new Date().toISOString().slice(0,10);const month=url.searchParams.get('month')??asOf.slice(0,7);if(!validDate(asOf)||!validMonth(month))throw new ValidationError();reply(res,200,options.snapshot(options.database.load().state,month,asOf));return;}
+if(options.extraRoute&&await options.extraRoute(req,res,url,body))return;
+if(req.method==='GET'&&!url.pathname.startsWith('/api/')){let relative=decodeURIComponent(url.pathname).replace(/^\/+/, '');if(!relative||!extname(relative))relative='index.html';const path=resolve(dist,relative);if(!path.startsWith(dist+sep)){reply(res,404,{error:'Not found'});return;}try{if(!(await stat(path)).isFile())throw Error();const content=await readFile(path);const types:Record<string,string>={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};res.writeHead(200,{'Content-Type':types[extname(path)]??'application/octet-stream'});res.end(content);}catch{res.writeHead(503,{'Content-Type':'text/plain'});res.end('The private budget service is ready. Its approved interface is being prepared.');}return;}
+reply(res,404,{error:'Not found'});
+}catch(error){if(error instanceof ConflictError)reply(res,409,{error:'Budget changed. Reload before saving.'});else if(error instanceof ValidationError)reply(res,400,{error:'Budget data needs correction.'});else reply(res,500,{error:'Local operation could not be completed.'});}});return server;}
