@@ -33,3 +33,12 @@ Open `index.html` to compare both directions. Each board is one self-contained H
 ## Asset decision
 
 These boards use system fonts, text-labeled controls, and locally authored CSS. There are no external assets, fonts, icons, templates, scripts, images, or network requests. An external asset shortlist would not improve this direction choice. Any selected prototype can revisit the seven asset categories before adoption.
+
+## Captured evidence
+
+The preview was captured at 1440 x 900 and 390 x 844. Both candidates remain locally runnable from the comparison page.
+
+- Payday Path desktop: `evidence/payday-path-desktop.png`
+- Payday Path phone: `evidence/payday-path-phone.png`
+- Money Desk desktop: `evidence/money-desk-desktop.png`
+- Money Desk phone: `evidence/money-desk-phone.png`
