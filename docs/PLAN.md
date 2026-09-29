@@ -1,0 +1,34 @@
+# Private Household Budget Dashboard with SimpleFIN and Excel
+
+## Goal
+Give Anthony one private place to plan each paycheck, track monthly spending, manage upcoming obligations, and measure debt and savings progress.
+
+## Approved product
+Separate local Mac dashboard; existing Family Budget untouched. Dashboard is master; dated editable Excel snapshots never overwrite master. Start October 2026; historical partial periods clearly incomplete. SimpleFIN primary, CSV and manual fallbacks. Real starting budget is provisional until confirmed income/cash/bills complete. Preserve reported payments once with original status, supplied only through private runtime intake.
+
+Today: available cash, next payday, upcoming bills, missing evidence, freshness, one next action. Monthly category planned/actual/remaining, giving, savings and rollover. Paycheck dates and allocations; rolling 12-month forecast. Bills/subscriptions: due/renewal/cancellation dates, funding, autopay, price changes, annual cost. Transactions: import previews, duplicate handling, splits/refunds/rules, pending/posting reconciliation. BNPL installments. Debt/credit: source-dated balances, APR, minimum, ownership, utilization, score model/date, collection/dispute followups. Savings/emergency/sinking funds. Weekly/monthly checklists and what-if comparisons.
+
+Excel tabs: Overview, Monthly Budget, Transactions, Paychecks, Bills, Subscriptions, BNPL, Debt and Credit, Savings Goals, Assumptions. Formulas/charts/filters/frozen headings/printable summaries/scenario inputs/freshness. Export derived from same computation contract as dashboard.
+
+## Privacy and calculations
+React/TypeScript, local service, SQLite integer cents. Loopback only, protected requests. Database in Application Support outside repository/cloud sync. Consistent snapshots and exports in approved private Drive folder. Sanitized source only for Git. No actual personal financial data in docs/tests/screenshots/logs/reviews. No external AI/analytics. No payment, cancellation, contact, dispute submission or bank purchase.
+
+Unknown/stale major inputs block affirmative safe-to-pay. Separate accounting spending from cash flow: internal transfers excluded; purchases counted once, card/BNPL repayments not second spending. Giving split from payroll not double counted. Payment reserved only when not reflected in entered cash. Pending, reported, authorized, bank-cleared, creditor-posted stay distinct. No inferred cure/creditor status from bank debit. Per-account coverage and dates, missing not zero.
+
+SimpleFIN: distinct setup token claimed locally, access URL in Keychain only. Daily sync with startup catch-up, bounded manual refresh, <=24 requests/day persisted; <=90-day windows, five-day overlap. Deduplicate provider IDs, preserve state on errors, expose safe account errors/freshness, pending-posted matching, manual reconciliation. Recurring detection suggests, never confirms future bills. Credential never logged/backed up/exported. User connects later. Fallback manual/CSV always works.
+
+## Models and parallel lanes
+Runner: coordinator. Controller Astra medium. Coordinator Astra medium. Writers Sol medium. Critic Sol xhigh. Separate reviewer Astra high. Supporting Luna max. GPT-6 only; no Terra. No fixed lane cap, respect dependencies and disjoint worktrees.
+
+0. Critic alongside foundation (read-only).
+1. Foundation: schemas/interfaces/calculations, source intake and fictional fixtures.
+2. Design: two local or Stitch directions only with permitted model; explicit selection, clickable complete prototype and approval before production UI.
+3. Parallel: SimpleFIN; transactions; calculations; obligations; debt/savings; Excel; launcher/backups; UI after approval.
+4. Integration: private intake, parity, functional verification, launcher/backups.
+5. One integrated Astra high review. Coordinator may correct directly after exclusive ownership. Rerun tests, no second review. Escalate unresolved findings or failed corrections to Anthony.
+
+## Acceptance
+Duplicates/pending transitions/transfers/card and BNPL payments/refunds/giving/partial months/unknown data. Short month/leap year/annual/three-paycheck dates. SimpleFIN revoked access/partial failure/stale balance/interruption/recovery. Workbook parity/recalculation/readability. Reopen and restore. Keyboard and full import-budget-export walkthrough. Synthetic evidence only. No claim budget funded while provisional.
+
+## Build log
+- 2026-09-29: User requested implementation of the approved plan. Source folder created fresh; no prior changes. Existing financial apps untouched. Visual fallback decision pending because Stitch generator only offers Gemini and user requires GPT-6.
