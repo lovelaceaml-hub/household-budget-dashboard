@@ -65,3 +65,11 @@ SimpleFIN imports up to45 days per request with a five-day overlap on later sync
 Review + Export contains six-month spending trends and visible review checklists. Partial periods and unclassified imports remain clearly provisional. Savings shows remaining targets and required monthly contributions. Debt includes a separate constant-APR payoff estimate; it does not authorize a payment or establish available cash. Excel includes the imported classification-review status and whether account type is confirmed.
 
 If a save is rejected, the prior saved records remain displayed. Resolve the message or reload the latest records before editing again. An Undo from an earlier revision cannot replace newer imports.
+
+## Populated estimates
+
+Money Desk can contain a starting plan based on supplied documents and observed bank patterns. Read the source note alongside an estimated bill, paycheck or category allowance to see its basis. An estimated payday appears on Today; draft income contributes to the estimated forecast but never to confirmed available cash. Draft paycheck assignments can be edited without claiming the paycheck is guaranteed or received.
+
+Monthly payment reserves with unknown schedules use a funding checkpoint, not a contractual due date. Replace them with the actual remaining installments when available. Merchant categories are editable, and unclear person-to-person movements or check payees remain in targeted review. Proposed savings goals do not represent money already set aside.
+
+The Excel export includes source notes and separate confirmed and estimated forecast columns. Its edits stay in that dated workbook.

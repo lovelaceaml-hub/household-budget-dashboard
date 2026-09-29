@@ -139,7 +139,7 @@ function TransactionEditor({transaction:t,categories,state,onSave,onMerge,onSepa
   }
   return <div>
     <div className="formrow">
-      <label className="field">Description<input value={description} onChange={e=>setDescription(e.target.value)}/></label>
+      {t.sourceNote&&<p className="notice">{t.sourceNote}</p>}<label className="field">Description<input value={description} onChange={e=>setDescription(e.target.value)}/></label>
       <label className="field">Date<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label>
       <label className="field">Signed dollars<input type="number" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)}/></label>
       <label className="field">Account<select value={account} onChange={e=>setAccount(e.target.value)}>{state.accounts.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>

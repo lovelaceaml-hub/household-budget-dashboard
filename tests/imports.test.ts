@@ -119,3 +119,7 @@ test('debit and credit mapping, rules, refunds, splits and reconciliation', () =
   assert.equal(reconciled.length, 2);
   assert.equal(reconciled.find(t=>t.id===posted.id)!.pendingId, pending.id);
 });
+
+test('a merchant expense rule treats its positive return as a refund',()=>{
+ assert.deepEqual(classifyTransaction('Fictional Shop refund',800,[{id:'r',contains:'Fictional Shop',categoryId:'shopping',kind:'expense'}]),{kind:'refund',categoryId:'shopping'});
+});

@@ -44,3 +44,10 @@ test('payoff scenario keeps unknown APR unknown and detects insufficient payment
  const d:Debt={id:'d',name:'Fictional loan',owner:'Example',kind:'loan',status:'unknown',balanceCents:120000,balanceDate:'2026-10-01',aprPercent:0,minimumCents:10000,creditLimitCents:null};
  assert.deepEqual(payoffEstimate(d,10000),{months:12,interest:0,total:120000,paidOff:true});assert.throws(()=>payoffEstimate({...d,aprPercent:null},10000));assert.equal(payoffEstimate({...d,aprPercent:24},1000).paidOff,false);
 });
+
+test('estimated payroll improves forecast without becoming confirmed income or available cash',()=>{
+ const s=emptyState();s.categories=[{id:'food',name:'Food',group:'needs',rollover:false}];s.budgetLines=[{id:'b',month:'2026-10',categoryId:'food',plannedCents:20000,rolloverCents:0,sourceNote:'Recent spending allowance'}];
+ s.paychecks=[{id:'draft',date:'2026-10-08',netCents:150000,confirmed:false,received:false,givingWithheldCents:0,allocations:[{categoryId:'food',amountCents:20000}],sourceNote:'Estimated from observed payroll'}];
+ const snap=buildSnapshot(validateState(s),'2026-10','2026-10-01');assert.equal(snap.forecast[0].incomeCents,0);assert.equal(snap.forecast[0].estimatedIncomeCents,150000);assert.equal(snap.forecast[0].netCents,-20000);assert.equal(snap.forecast[0].projectedNetCents,130000);assert.equal(snap.nextPayday,null);assert.equal(snap.availableCents,null);assert.equal(snap.safeToPay,false);
+ s.paychecks[0].confirmed=true;const confirmed=buildSnapshot(s,'2026-10','2026-10-01');assert.equal(confirmed.forecast[0].incomeCents,150000);assert.equal(confirmed.forecast[0].estimatedIncomeCents,0);assert.equal(confirmed.forecast[0].projectedNetCents,130000);
+});

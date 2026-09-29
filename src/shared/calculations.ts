@@ -155,6 +155,7 @@ function forecast(state: BudgetState, month: string): ForecastMonth[] {
     const m = addMonths(month, i), end = `${m}-${daysInMonth(m)}`;
     const checks = state.paychecks.filter(p => p.date.slice(0, 7) === m);
     const income = sum(checks.filter(p => p.confirmed && p.netCents !== null).map(p => money(p.netCents!, 'paycheck')));
+    const estimatedIncome = sum(checks.filter(p => !p.confirmed && p.netCents !== null).map(p => money(p.netCents!, 'estimated paycheck')));
     const projected = state.obligations.flatMap(o => occurrencesBetween(o, `${m}-01`, end));
     const obligations = sum(projected.filter(o => o.amountCents !== null).map(o => money(o.amountCents!, 'obligation')));
     const lines = state.budgetLines.filter(b => b.month === m);
@@ -169,7 +170,7 @@ function forecast(state: BudgetState, month: string): ForecastMonth[] {
     const uncategorizedBills = sum(projected.filter(o => !o.categoryId && o.amountCents !== null).map(o => money(o.amountCents!, 'obligation')));
     const net = money(income - unbilledPlan - billedCategoryNeed - uncategorizedBills, 'forecast net');
     const incomplete = !state.settings.incomeComplete || !state.settings.billsComplete || !checks.length || checks.some(p => !p.confirmed || p.netCents === null) || projected.some(o => !o.confirmed || o.amountCents === null) || lines.some(b => b.plannedCents === null) || state.categories.some(c => !lines.some(b => b.categoryId === c.id)) || (i === 0 && !periodCovered(state, m, end));
-    return {month:m,incomeCents:income,obligationsCents:obligations,plannedCents:planned,netCents:net,incomplete};
+    return {month:m,incomeCents:income,estimatedIncomeCents:estimatedIncome,projectedNetCents:money(net + estimatedIncome, "projected net"),obligationsCents:obligations,plannedCents:planned,netCents:net,incomplete};
   });
 }
 

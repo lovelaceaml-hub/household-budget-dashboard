@@ -116,7 +116,8 @@ export function parseDate(input: string, format: 'iso' | 'us' = 'iso'): string {
 const kinds: TransactionKind[] = ['income', 'expense', 'transfer', 'card-payment', 'loan-payment', 'bnpl-payment', 'refund', 'giving'];
 export function classifyTransaction(description: string, amountCents: number, rules: Rule[] = []): {kind: TransactionKind; categoryId?: string} {
   const rule = rules.find(item => item.contains.trim() && description.toLocaleLowerCase().includes(item.contains.trim().toLocaleLowerCase()));
-  return {kind: rule?.kind ?? (amountCents >= 0 ? 'income' : 'expense'), categoryId: rule?.categoryId};
+  const kind=rule?.kind ?? (amountCents >= 0 ? 'income' : 'expense');
+  return {kind:kind==='expense'&&amountCents>0?'refund':kind, categoryId: rule?.categoryId};
 }
 
 function normalizedDescription(value: string): string { return value.trim().replace(/\s+/g, ' '); }
@@ -284,7 +285,7 @@ function cashTreatment(t:Transaction,state:BudgetState):Transaction {
  return {...t,cashReflected:confirmed,cashTreatmentConfirmed:confirmed};
 }
 export function mergeEvidence(prior:Transaction,incoming:Transaction):Transaction {
- return {...incoming,id:prior.id,kind:prior.kind,categoryId:prior.categoryId,splits:prior.splits,
+ return {...incoming,id:prior.id,kind:prior.kind,categoryId:prior.categoryId,splits:prior.splits,sourceNote:prior.sourceNote??incoming.sourceNote,classificationReviewed:prior.classificationReviewed??incoming.classificationReviewed,
  linkedObligationId:prior.linkedObligationId,transferPairId:prior.transferPairId,pendingId:undefined,reconciliationReviewed:true,
  aliases:[...(prior.aliases??[]),...(incoming.aliases??[]),...(prior.sourceKey?[{sourceKey:prior.sourceKey}]:[])],
  originalEvidence:[...(prior.originalEvidence??[]),{date:prior.date,status:prior.status,description:prior.description,source:prior.source}]};

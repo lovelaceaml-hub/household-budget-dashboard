@@ -51,4 +51,4 @@ Additional correctness findings resolved: unknown imported account types now sup
 
 No further independent review was run. Anthony specifically requested solo Astra work and no skills. The original build's single independent review remains historical evidence, not an approval of this new diff.
 
-What remains is financial intake, not silently completed software: account types and transaction kinds require explicit confirmation; current paystubs, bill amounts, installment schedules, debt figures and savings amounts must come from their sources. The dashboard visibly preserves these unknowns and blocks an affirmative extra-payment result.
+Population follow-up: Anthony authorized use of supplied evidence and transaction patterns. Clear account types and transaction kinds are now filled in privately, with source notes. Future paydays, allowances and recurring reserves are estimated, not empty. Targeted unresolved movements, current lender status and exact installment schedules remain open. Proposed savings targets are unfunded. Safe-to-pay stays blocked by incomplete inputs.
