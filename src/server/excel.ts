@@ -45,7 +45,7 @@ function setup(book: ExcelJS.Workbook, name: string, title: string, snapshot: Sn
   sheet.getColumn(1).width = Math.max(sheet.getColumn(1).width ?? 18, 24);
   return sheet;
 }
-function finish(sheet: Sheet, headerRow = 4): void {
+function finish(sheet: Sheet, moneyColumns: number[] = [], headerRow = 4): void {
   const last = Math.max(headerRow + 1, sheet.lastRow?.number ?? headerRow);
   sheet.autoFilter = { from: { row: headerRow, column: 1 }, to: { row: last, column: Math.max(1, sheet.getRow(headerRow).cellCount) } };
   sheet.pageSetup.printArea = `A1:${sheet.getRow(headerRow).getCell(Math.max(1, sheet.getRow(headerRow).cellCount)).address.replace(/\d+$/, '')}${last}`;
@@ -54,17 +54,17 @@ function finish(sheet: Sheet, headerRow = 4): void {
     if (rowNumber % 2 === 0) row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF4F8FC' } };
     row.alignment = { vertical: 'middle', wrapText: true };
     row.height = 23;
-    row.eachCell(cell => { if (typeof cell.value === 'number' && !Number.isInteger(cell.value)) cell.numFmt = MONEY; });
+    for (const column of moneyColumns) row.getCell(column).numFmt = MONEY;
   });
 }
 function obligationSheet(book: ExcelJS.Workbook, snapshot: Snapshot, type: Obligation['type'], name: string): void {
-  const sheet = setup(book, name, name, snapshot, ['Name', 'Due date', 'Amount', 'Funded', 'Unfunded', 'Status', 'Confirmed', 'Autopay', 'Frequency', 'Account', 'Renewal', 'Cancel by', 'Previous amount', 'Remaining installments', 'Cash reflected']);
+  const sheet = setup(book, name, name, snapshot, ['Name', 'Due date', 'Amount', 'Funded', 'Unfunded', 'Status', 'Confirmed', 'Autopay', 'Frequency', 'Account', 'Renewal', 'Cancel by', 'Previous amount', 'Remaining installments', 'Cash reflected', 'Source date', 'Source note']);
   const matches = snapshot.state.obligations.filter(item => item.type === type);
   for (const item of matches) {
     const row = sheet.lastRow!.number + 1;
-    addRow(sheet, [item.name, item.dueDate, money(item.amountCents), money(item.fundedCents), item.amountCents == null ? UNKNOWN : { formula: `C${row}-D${row}`, result: (item.amountCents - item.fundedCents) / 100 }, item.status, item.confirmed, item.autopay, item.recurrence, snapshot.state.accounts.find(account => account.id === item.accountId)?.name ?? UNKNOWN, date(item.renewalDate), date(item.cancellationDate), money(item.previousAmountCents), item.installmentsRemaining ?? UNKNOWN, item.cashReflected]);
+    addRow(sheet, [item.name, item.dueDate, money(item.amountCents), money(item.fundedCents), item.amountCents == null ? UNKNOWN : { formula: `C${row}-D${row}`, result: (item.amountCents - item.fundedCents) / 100 }, item.status, item.confirmed, item.autopay, item.recurrence, snapshot.state.accounts.find(account => account.id === item.accountId)?.name ?? UNKNOWN, date(item.renewalDate), date(item.cancellationDate), money(item.previousAmountCents), item.installmentsRemaining ?? UNKNOWN, item.cashReflected, date(item.sourceDate), item.sourceNote ?? UNKNOWN]);
   }
-  finish(sheet);
+  finish(sheet, [3, 4, 5, 13]);
 }
 function escapeXml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
@@ -114,47 +114,51 @@ export async function createWorkbook(snapshot: Snapshot): Promise<Buffer> {
   for (const item of snapshot.forecast) addRow(overview, [item.month, money(item.incomeCents), money(item.obligationsCents), money(item.plannedCents), money(item.netCents), item.incomplete ? 'Incomplete' : 'Complete']);
   overview.getCell(`A${Math.max(31, 18 + snapshot.forecast.length)}`).value = 'Missing evidence';
   snapshot.missingEvidence.forEach((item, i) => { overview.getCell(`A${Math.max(32, 19 + snapshot.forecast.length) + i}`).value = safe(item); });
-  finish(overview);
+  finish(overview, [2]);
+  overview.getCell('B10').numFmt = 'General';
+  overview.getCell('B16').numFmt = '0.0%';
   overview.autoFilter = { from: 'A17', to: `F${Math.max(18, 17 + snapshot.forecast.length)}` };
   overview.pageSetup.printArea = `A1:F${Math.max(32, 19 + snapshot.forecast.length + snapshot.missingEvidence.length)}`;
   const budget = setup(book, 'Monthly Budget', 'Monthly budget', snapshot, ['Category', 'Group', 'Planned', 'Actual', 'Rollover', 'Remaining', 'Coverage']);
   for (const item of snapshot.categories) {
     const row = budget.lastRow!.number + 1;
     const category = snapshot.state.categories.find(c => c.id === item.categoryId);
-    addRow(budget, [item.name, category?.group ?? UNKNOWN, money(item.plannedCents), money(item.actualCents), money(item.rolloverCents), { formula: `C${row}-D${row}+E${row}`, result: item.remainingCents / 100 }, snapshot.provisional ? 'Provisional or partial' : 'Computed snapshot']);
+    addRow(budget, [item.name, category?.group ?? UNKNOWN, money(item.plannedCents), money(item.actualCents), money(item.rolloverCents), item.remainingCents == null ? UNKNOWN : { formula: `C${row}-D${row}+E${row}`, result: item.remainingCents / 100 }, item.plannedCents == null ? 'Unknown plan' : snapshot.provisional ? 'Provisional or partial' : 'Computed snapshot']);
   }
-  finish(budget);
+  finish(budget, [3, 4, 5, 6]);
   const tx = setup(book, 'Transactions', 'Transactions', snapshot, ['Date', 'Account', 'Description', 'Movement', 'Kind', 'Status', 'Category', 'Source', 'Cash reflected', 'Coverage start', 'Coverage end', 'Account complete']);
   for (const item of snapshot.state.transactions) {
     const account = snapshot.state.accounts.find(a => a.id === item.accountId);
     addRow(tx, [item.date, account?.name ?? UNKNOWN, item.description, money(item.amountCents), item.kind, item.status, snapshot.state.categories.find(c => c.id === item.categoryId)?.name ?? UNKNOWN, item.source, item.cashReflected, date(account?.coverageStart), date(account?.coverageEnd), account?.complete ?? false]);
   }
-  finish(tx);
+  finish(tx, [4]);
   const paychecks = setup(book, 'Paychecks', 'Paycheck plan', snapshot, ['Date', 'Net', 'Confirmed', 'Received', 'Giving withheld', 'Allocated', 'Unallocated', 'Allocations']);
   for (const item of snapshot.state.paychecks) {
     const row = paychecks.lastRow!.number + 1;
     const allocated = item.allocations.reduce((sum, a) => sum + a.amountCents, 0);
     addRow(paychecks, [item.date, money(item.netCents), item.confirmed, item.received, money(item.givingWithheldCents), money(allocated), item.netCents == null ? UNKNOWN : { formula: `B${row}-F${row}`, result: (item.netCents - allocated) / 100 }, item.allocations.map(a => `${snapshot.state.categories.find(c => c.id === a.categoryId)?.name ?? UNKNOWN}: ${(a.amountCents / 100).toFixed(2)}`).join('; ')]);
   }
-  finish(paychecks);
+  finish(paychecks, [2, 5, 6, 7]);
   obligationSheet(book, snapshot, 'bill', 'Bills');
   obligationSheet(book, snapshot, 'subscription', 'Subscriptions');
   obligationSheet(book, snapshot, 'bnpl', 'BNPL');
-  const debt = setup(book, 'Debt and Credit', 'Debt and credit', snapshot, ['Name', 'Owner', 'Kind', 'Balance', 'Balance date', 'APR %', 'Minimum', 'Credit limit', 'Utilization', 'Status', 'Follow up']);
+  const debt = setup(book, 'Debt and Credit', 'Debt and credit', snapshot, ['Name', 'Owner', 'Kind', 'Balance', 'Balance date', 'APR %', 'Minimum', 'Credit limit', 'Utilization', 'Status', 'Follow up', 'Source date', 'Source note']);
   for (const item of snapshot.state.debts) {
     const row = debt.lastRow!.number + 1;
-    addRow(debt, [item.name, item.owner, item.kind, money(item.balanceCents), date(item.balanceDate), item.aprPercent ?? UNKNOWN, money(item.minimumCents), money(item.creditLimitCents), item.balanceCents == null || item.creditLimitCents == null || item.creditLimitCents <= 0 ? UNKNOWN : { formula: `D${row}/H${row}`, result: item.balanceCents / item.creditLimitCents }, item.status, date(item.followupDate)]);
+    addRow(debt, [item.name, item.owner, item.kind, money(item.balanceCents), date(item.balanceDate), item.aprPercent ?? UNKNOWN, money(item.minimumCents), money(item.creditLimitCents), item.balanceCents == null || item.creditLimitCents == null || item.creditLimitCents <= 0 ? UNKNOWN : { formula: `D${row}/H${row}`, result: item.balanceCents / item.creditLimitCents }, item.status, date(item.followupDate), date(item.sourceDate), item.sourceNote ?? UNKNOWN]);
   }
   let scoreRow = Math.max(8, debt.lastRow!.number + 2);
   debt.getCell(`A${scoreRow}`).value = 'Credit scores: model and source date';
   for (const score of snapshot.state.creditScores) { scoreRow++; [score.score, score.model, score.date, score.source].forEach((v, i) => { debt.getRow(scoreRow).getCell(i + 1).value = typeof v === 'string' ? safe(v) : v; }); }
-  finish(debt);
+  finish(debt, [4, 7, 8]);
+  for (let row = 6; row < scoreRow - snapshot.state.creditScores.length; row++) { debt.getCell(`F${row}`).numFmt = '0.0"%"'; debt.getCell(`I${row}`).numFmt = '0.0%'; }
   const savings = setup(book, 'Savings Goals', 'Savings goals', snapshot, ['Goal', 'Kind', 'Target', 'Saved', 'Remaining', 'Monthly plan', 'Target date', 'Account', 'Progress']);
   for (const item of snapshot.state.savingsGoals) {
     const row = savings.lastRow!.number + 1;
     addRow(savings, [item.name, item.kind, money(item.targetCents), money(item.savedCents), { formula: `MAX(0,C${row}-D${row})`, result: Math.max(0, item.targetCents - item.savedCents) / 100 }, money(item.monthlyCents), date(item.targetDate), snapshot.state.accounts.find(a => a.id === item.accountId)?.name ?? UNKNOWN, item.targetCents <= 0 ? UNKNOWN : { formula: `D${row}/C${row}`, result: item.savedCents / item.targetCents }]);
   }
-  finish(savings);
+  finish(savings, [3, 4, 5, 6]);
+  for (let row = 6; row <= (savings.lastRow?.number ?? 5); row++) savings.getCell(`I${row}`).numFmt = '0.0%';
   const assumptions = setup(book, 'Assumptions', 'Snapshot sources and what-if assumptions', snapshot, ['Item', 'Value', 'Source date', 'Completeness / meaning', 'Scenario result']);
   addRow(assumptions, ['Master data is read only. Blue cells below are editable in this copy only.', '', snapshot.asOf, 'No changes import into the dashboard.', '']);
   addRow(assumptions, ['Income adjustment', 0, snapshot.asOf, 'Editable USD dollars', '']);
@@ -167,7 +171,7 @@ export async function createWorkbook(snapshot: Snapshot): Promise<Buffer> {
   addRow(assumptions, ['Income evidence', snapshot.state.settings.incomeComplete ? 'Complete' : 'Incomplete', snapshot.asOf, 'Confirmed income only', '']);
   addRow(assumptions, ['Bill evidence', snapshot.state.settings.billsComplete ? 'Complete' : 'Incomplete', snapshot.asOf, 'Unconfirmed obligations are provisional', '']);
   addRow(assumptions, ['Account evidence', snapshot.state.settings.accountsComplete ? 'Complete' : 'Incomplete', snapshot.asOf, 'Missing balance is unknown', '']);
-  finish(assumptions);
+  finish(assumptions, [2]);
   const raw = Buffer.from(await book.xlsx.writeBuffer());
   return addForecastChart(raw, snapshot.forecast);
 }

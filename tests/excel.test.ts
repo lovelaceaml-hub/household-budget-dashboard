@@ -7,14 +7,14 @@ import { createWorkbook } from '../src/server/excel.js';
 
 function fixture(): Snapshot {
   const state = emptyState();
-  state.categories = [{ id: 'groceries', name: 'Groceries', group: 'needs', rollover: true }];
+  state.categories = [{ id: 'groceries', name: 'Groceries', group: 'needs', rollover: true }, { id: 'housing', name: 'Housing', group: 'needs', rollover: false }];
   state.accounts = [{ id: 'checking', name: 'Imaginary checking', type: 'checking', balanceCents: 127345, balanceDate: '2026-10-02', currency: 'USD', coverageStart: '2026-10-01', coverageEnd: '2026-10-02', complete: false }];
   state.transactions = [{ id: 'txn1', accountId: 'checking', date: '2026-10-02', description: '=SUM(1,1)', amountCents: -1549, currency: 'USD', kind: 'expense', status: 'posted', categoryId: 'groceries', source: 'manual', cashReflected: true }];
   state.paychecks = [{ id: 'pay1', date: '2026-10-09', netCents: 200000, confirmed: true, received: false, givingWithheldCents: 0, allocations: [{ categoryId: 'groceries', amountCents: 10000 }] }];
   state.obligations = [{ id: 'bill1', name: 'Fictional bill', type: 'bill', amountCents: null, dueDate: '2026-10-12', recurrence: 'monthly', autopay: false, fundedCents: 0, status: 'unpaid', cashReflected: false, confirmed: false }];
   state.debts = [{ id: 'debt1', name: 'Fictional card', owner: 'Example', balanceCents: null, balanceDate: null, aprPercent: null, minimumCents: null, creditLimitCents: null, kind: 'credit', status: 'unknown' }];
   state.savingsGoals = [{ id: 'goal1', name: 'Emergency', kind: 'emergency', targetCents: 500000, savedCents: 125000, monthlyCents: 5000 }];
-  return { asOf: '2026-10-03', month: '2026-10', state, categories: [{ categoryId: 'groceries', name: 'Groceries', plannedCents: 20000, actualCents: 1549, rolloverCents: 1000, remainingCents: 19451 }], cashCents: 127345, reservedCents: 10000, availableCents: 117345, safeToPay: false, missingEvidence: ['Fictional bill amount is missing'], nextPayday: '2026-10-09', upcomingObligations: state.obligations, incomeCents: 0, spendingCents: 1549, givingCents: 0, savingsCents: 0, forecast: [{ month: '2026-10', incomeCents: 200000, obligationsCents: 0, plannedCents: 20000, netCents: 180000, incomplete: true }], debtTotalCents: null, utilizationPercent: null, provisional: true };
+  return { asOf: '2026-10-03', month: '2026-10', state, categories: [{ categoryId: 'groceries', name: 'Groceries', plannedCents: 20000, actualCents: 1549, rolloverCents: 1000, remainingCents: 19451 }, { categoryId: 'housing', name: 'Housing', plannedCents: null, actualCents: 0, rolloverCents: 0, remainingCents: null }], cashCents: 127345, reservedCents: 10000, availableCents: 117345, safeToPay: false, missingEvidence: ['Fictional bill amount is missing'], nextPayday: '2026-10-09', upcomingObligations: state.obligations, incomeCents: 0, spendingCents: 1549, givingCents: 0, savingsCents: 0, forecast: [{ month: '2026-10', incomeCents: 200000, obligationsCents: 0, plannedCents: 20000, netCents: 180000, incomplete: true }], debtTotalCents: null, utilizationPercent: null, provisional: true };
 }
 
 test('exports one coherent dated snapshot with cached formulas and a chart', async () => {
@@ -29,6 +29,8 @@ test('exports one coherent dated snapshot with cached formulas and a chart', asy
   assert.equal(workbook.getWorksheet('Overview')!.getCell('B6').value, 1173.45);
   assert.equal(workbook.getWorksheet('Overview')!.getCell('B15').value, 'Unknown');
   assert.deepEqual(workbook.getWorksheet('Monthly Budget')!.getCell('F6').value, { formula: 'C6-D6+E6', result: 194.51 });
+  assert.equal(workbook.getWorksheet('Monthly Budget')!.getCell('C7').value, 'Unknown');
+  assert.equal(workbook.getWorksheet('Monthly Budget')!.getCell('F7').value, 'Unknown');
   assert.equal(workbook.getWorksheet('Bills')!.getCell('C6').value, 'Unknown');
   assert.equal(workbook.getWorksheet('Debt and Credit')!.getCell('D6').value, 'Unknown');
   assert.equal(workbook.getWorksheet('Assumptions')!.getCell('C10').value, '2026-10-03');
