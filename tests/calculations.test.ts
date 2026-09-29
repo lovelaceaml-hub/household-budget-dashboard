@@ -181,3 +181,5 @@ test('fractional cents are rejected', () => {
   const s=state(); s.accounts[0].balanceCents=100.5;
   assert.throws(()=>buildSnapshot(s,'2026-10','2026-10-05'),RangeError);
 });
+
+test('unresolved pending match blocks available cash and does not double posted spending',()=>{const s=state();s.transactions=[tx({id:'pending',status:'pending',cashReflected:false}),tx({id:'posted',pendingId:'review-required'})];const snap=buildSnapshot(s,'2026-10','2026-10-05');assert.equal(snap.spendingCents,2000);assert.equal(snap.availableCents,null);assert.ok(snap.missingEvidence.some(x=>x.includes('match needs review')));});

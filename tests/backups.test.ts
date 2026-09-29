@@ -41,9 +41,9 @@ test('backup writes encrypted logical state and restores it with retained recove
     changed.settings.budgetStart = '2026-11';
     f.db.prepare('UPDATE state SET payload = ?, revision = 1 WHERE id = 1').run(JSON.stringify(changed));
     const restored = restoreEncryptedBackup(f.db, backup.path, f.options);
-    assert.equal(restored.revision, 0);
+    assert.equal(restored.revision, 2);
     assert.equal(JSON.parse(stateRow(f.db).payload).settings.budgetStart, '2026-10');
-    assert.equal(stateRow(f.db).revision, 0);
+    assert.equal(stateRow(f.db).revision, 2);
     assert.equal(restored.recoveryBackup.kind, 'pre-restore');
     assert.ok(readFileSync(restored.recoveryBackup.path, 'utf8').includes('ciphertext'));
   } finally { f.cleanup(); }

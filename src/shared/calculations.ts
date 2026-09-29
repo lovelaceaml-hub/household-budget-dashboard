@@ -89,11 +89,13 @@ function effectiveTransactions(state: BudgetState, through: DateOnly): Transacti
   return state.transactions.filter(t => t.date <= through && !posted.has(t.id));
 }
 function spendingAmount(t: Transaction): number {
+  if (!['posted','bank-cleared','creditor-posted'].includes(t.status)) return 0;
   if (!['expense', 'giving', 'refund'].includes(t.kind)) return 0;
   const amount = t.splits?.length ? sum(t.splits.map(x => x.amountCents)) : t.amountCents;
   return t.kind === 'refund' ? -amount : -amount;
 }
 function actualForCategory(t: Transaction, categoryId: string): number {
+  if (!['posted','bank-cleared','creditor-posted'].includes(t.status)) return 0;
   if (!['expense', 'giving', 'refund'].includes(t.kind)) return 0;
   if (t.splits?.length) return sum(t.splits.filter(x => x.categoryId === categoryId).map(x => -x.amountCents));
   return t.categoryId === categoryId ? spendingAmount(t) : 0;
@@ -174,6 +176,7 @@ export function buildSnapshot(state: BudgetState, month: string, asOf: DateOnly)
   if (!state.settings.billsComplete) missing.push('Bills incomplete');
   if (month < state.settings.budgetStart) missing.push('Before budget start; history incomplete');
   const txs = effectiveTransactions(state, asOf);
+  if (txs.some(t => t.pendingId === 'review-required')) missing.push('Pending and posted transaction match needs review');
   const categories = monthlyCategories(state, month, asOf, txs, missing);
   const nextPayday = state.paychecks.filter(p => p.date >= asOf && p.confirmed && p.netCents !== null).map(p => p.date).sort()[0] ?? null;
   if (!nextPayday) missing.push('Next confirmed payday missing');

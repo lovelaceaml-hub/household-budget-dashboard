@@ -226,10 +226,11 @@ export function restoreEncryptedBackup(db: DatabaseSync, backupPath: string, opt
   try {
     const current = snapshotInTransaction(db, options.validateState);
     const recoveryBackup = writeBackup(dir, current, key, 'pre-restore');
-    db.prepare('UPDATE state SET payload = ?, revision = ? WHERE id = 1').run(JSON.stringify(target.state), target.revision);
+    const restoredRevision = Math.max(current.revision, target.revision) + 1;
+    db.prepare('UPDATE state SET payload = ?, revision = ? WHERE id = 1').run(JSON.stringify(target.state), restoredRevision);
     db.prepare('UPDATE sync_meta SET payload = ? WHERE id = 1').run(JSON.stringify(target.syncMeta));
     db.exec('COMMIT');
-    return { revision: target.revision, recoveryBackup };
+    return { revision: restoredRevision, recoveryBackup };
   } catch (error) {
     db.exec('ROLLBACK');
     throw error;
@@ -254,7 +255,8 @@ export class MacKeychainBackupKeyStore implements BackupKeyStore {
     } catch (error) {
       if (!(error instanceof Error) || error.message !== 'Backup key is missing from macOS Keychain') throw error;
       const key = randomBytes(32);
-      execFileSync('/usr/bin/security', ['add-generic-password', '-U', '-s', KEYCHAIN_SERVICE, '-a', KEYCHAIN_ACCOUNT, '-w', key.toString('base64')], { stdio: ['ignore', 'ignore', 'ignore'] });
+      const command = `add-generic-password -U -s ${JSON.stringify(KEYCHAIN_SERVICE)} -a ${KEYCHAIN_ACCOUNT} -w ${key.toString('base64')}\n`;
+      execFileSync('/usr/bin/security', ['-q','-i'], { input: command, stdio: ['pipe', 'ignore', 'ignore'] });
       return key;
     }
   }
