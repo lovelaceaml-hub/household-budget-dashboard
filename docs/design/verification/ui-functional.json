@@ -18,6 +18,11 @@
       "violations": []
     },
     {
+      "view": "paychecks",
+      "overflow": false,
+      "violations": []
+    },
+    {
       "view": "bills",
       "overflow": false,
       "violations": []

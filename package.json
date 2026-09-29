@@ -16,7 +16,8 @@
     "design:verify": "node scripts/design-fidelity.mjs verify",
     "design:review": "node scripts/design-fidelity.mjs review",
     "performance:verify": "node scripts/performance-quality.mjs",
-    "ui:verify": "node scripts/ui-verify.mjs"
+    "ui:verify": "node scripts/ui-verify.mjs",
+    "redesign:verify": "node scripts/redesign-verify.mjs"
   },
   "dependencies": {
     "exceljs": "^4.4.0",

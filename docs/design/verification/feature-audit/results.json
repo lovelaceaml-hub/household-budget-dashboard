@@ -30,6 +30,12 @@
       "violations": []
     },
     {
+      "view": "paychecks",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
       "view": "bills",
       "width": 1440,
       "overflow": false,
@@ -73,6 +79,12 @@
     },
     {
       "view": "budget",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "paychecks",
       "width": 390,
       "overflow": false,
       "violations": []

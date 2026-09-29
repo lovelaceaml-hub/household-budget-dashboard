@@ -1,0 +1,125 @@
+{
+  "fictionalOnly": true,
+  "model": "GPT 6.1 Sol",
+  "views": [
+    {
+      "view": "today",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "budget",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "paychecks",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "transactions",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "bills",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "debt",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "savings",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "review",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "connections",
+      "width": 1440,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "today",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "budget",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "paychecks",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "transactions",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "bills",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "debt",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "savings",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "review",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "view": "connections",
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    }
+  ],
+  "journeys": [
+    "Skip link focuses the workspace without changing the current route",
+    "Browser back returns to the previous workspace section",
+    "Fast month changes retain the selected month and its matching calculated snapshot",
+    "Goal edits retain source notes and reopen with the new target",
+    "Accessible fictional empty state",
+    "Accessible fictional loading state",
+    "Accessible fictional error state",
+    "Accessible fictional success state"
+  ],
+  "pageErrors": []
+}

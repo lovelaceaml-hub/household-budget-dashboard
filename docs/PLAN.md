@@ -76,3 +76,16 @@ Duplicates/pending transitions/transfers/card and BNPL payments/refunds/giving/p
 - 2026-09-29 population follow-up: Goal remains "Give Anthony one private place to plan each paycheck, track monthly spending, manage upcoming obligations, and measure debt and savings progress." Model: GPT-6 Astra. Effort: medium. Agents: none. Review: no further independent review, per user solo override and original single-review limit. User authorized filling supplied records and clear transaction patterns. Root owns all affected source files and private runtime edits.
 - Added optional evidence notes, draft forecast income and projected net separate from confirmed income, estimated payday display, editable provisional allocations, preserved reconciliation evidence, and positive merchant refunds. Private intake was saved atomically against its prior revision after validating original bank amounts, dates, statuses and balances. No lender status was inferred. Unknown schedule reserves are labeled planning checkpoints.
 - Verification:85 tests and production build passed. Original fictional import-budget-export passed. Focused fictional estimate/draft-allocation test exposed mobile grid overflow; root corrected the enclosing forecast layout and reran successfully. Private ten-sheet export matches the snapshot; encrypted backup restored in memory with matching state and unchanged active database. Detailed private population and verification records remain in the approved output directory.
+
+## GPT 6.1 Sol redesign update
+
+Goal: Give Anthony one private place to plan each paycheck, track monthly spending, manage upcoming obligations, and measure debt and savings progress.
+
+Model: GPT 6.1 Sol. Effort: inherited session setting. Agents: none. Reviewer: solo controller under Anthony's current override; no new independent review. Skills: none. Anthony authorized a complete redesign, superseding the earlier frozen visual target for this task. Root owns the entire source change sequentially.
+
+- Reviewed screens, shared accounting/import rules, local request protections, SQLite revisions, SimpleFIN recovery, workbook generation, encrypted backups and Mac launch scripts.
+- Redesigned Overview around the next household payday; split monthly and paycheck routes; added a focused review inbox, compact editors, remaining category amounts and visible estimate evidence.
+- Preserved saved financial records, source notes and statuses. No schema change or provider refresh was requested. Browser evidence uses fictional data only.
+- Verification and corrected findings are recorded in REDESIGN-REVIEW.md and the fictional evidence files it links. Final verification is recorded in the current handoff.
+
+- Final redesign verification: 88 behavioral tests; production build; full fictional import-budget-export and feature journeys; 18 desktop/phone redesigned screen checks; four states; estimated payroll/draft allocation; keyboard skip, browser back and rapid month switching; local performance budgets all pass. New private workbook parity and editable formula recalculation pass. Encrypted backup restores in memory with matching state. Actual payload/revision unchanged and all nine actual sections pass read-only smoke. No new independent review or provider refresh requested.

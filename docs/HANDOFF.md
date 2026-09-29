@@ -1,4 +1,14 @@
-# Current implementation
+# Current GPT 6.1 Sol redesign
+
+Anthony requested a complete project review and redesign using GPT 6.1 Sol, solo, with no skills. This is the current visual authority and replaces earlier Astra-only/frozen-target constraints. No agents or new independent review were used. See [Redesign review](REDESIGN-REVIEW.md) for scope, corrections and verification evidence.
+
+Money Desk runs at [the local dashboard](http://127.0.0.1:4317/). It now separates Overview, Monthly budget and Paychecks; puts the next household payday first; groups targeted reviews; uses compact editors; preserves estimate evidence; and shows category remaining amounts. Historical approved images remain intact. No real financial screenshots were created.
+
+Verification: 88 behavioral tests and the production build pass. The complete fictional import-budget-export journey, 18 desktop/phone redesign checks, four interface states, saved goal evidence, browser back, keyboard skip, fast month changes, expanded feature checks and performance budgets pass. Estimated pay remains provisional. A fresh ten-tab private workbook matches the dashboard; editable formulas recalculate locally. Encrypted backup restoration matches in memory. The active financial payload and revision still match the pre-redesign checkpoint. Actual app verification loads all nine sections read-only, with no financial screenshots or mutations.
+
+Source-only private backup is the repository linked in README. Financial records, credentials, runtime configuration and workbook exports remain excluded. No new independent review, agents or skills were used.
+
+# Previous implementation history
 
 Latest update: Anthony explicitly authorized population from supplied records and bank patterns. Solo Astra populated the private runtime, with dated source notes, editable category allowances, estimated payroll, recurring bills and planning reserves, dated debt records and proposed unfunded goals. Only ambiguous movements remain for targeted review. No source values or financial records belong in this repository. Estimated payroll now appears on Today and in the forecast, while confirmed income and safe-to-pay calculations stay separate. Draft paycheck allocations are editable. Matching manual/bank evidence is reconciled without losing the original authorization.
 

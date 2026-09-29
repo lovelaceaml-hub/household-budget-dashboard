@@ -1,53 +1,53 @@
 {
   "version": 1,
-  "measuredAt": "2026-09-29T19:16:01.228Z",
+  "measuredAt": "2026-09-29T20:44:09.746Z",
   "pass": true,
   "routes": [
     {
       "id": "primary-phone",
       "kind": "dynamic",
       "networkProfile": "mobile-fast-4g",
-      "lcpP75Ms": 984,
-      "inpP75Ms": 64,
+      "lcpP75Ms": 1016,
+      "inpP75Ms": 72,
       "clsP75": 0,
-      "ttfbMs": 3.5,
-      "primaryDataP75Ms": 1441.9000000022352,
-      "initialJavaScriptBytes": 112354,
-      "initialTransferBytes": 117981,
+      "ttfbMs": 7.700000002980232,
+      "primaryDataP75Ms": 1460.5,
+      "initialJavaScriptBytes": 115083,
+      "initialTransferBytes": 123114,
       "repeatVisit": {
         "lcpP75Ms": 192,
         "inpP75Ms": 16,
         "clsP75": 0,
-        "ttfbMs": 1.199999999254942,
-        "primaryDataP75Ms": 691.8000000007451
+        "ttfbMs": 1.5999999977648258,
+        "primaryDataP75Ms": 701.6999999992549
       }
     },
     {
       "id": "primary-desktop",
       "kind": "dynamic",
       "networkProfile": "desktop",
-      "lcpP75Ms": 100,
-      "inpP75Ms": 64,
+      "lcpP75Ms": 120,
+      "inpP75Ms": 72,
       "clsP75": 0,
-      "ttfbMs": 1.5999999977648258,
-      "primaryDataP75Ms": 545.3999999985099,
-      "initialJavaScriptBytes": 112354,
-      "initialTransferBytes": 117981,
+      "ttfbMs": 1.1000000014901161,
+      "primaryDataP75Ms": 540.0999999977648,
+      "initialJavaScriptBytes": 115083,
+      "initialTransferBytes": 123114,
       "repeatVisit": {
-        "lcpP75Ms": 28,
-        "inpP75Ms": 16,
+        "lcpP75Ms": 36,
+        "inpP75Ms": 24,
         "clsP75": 0,
-        "ttfbMs": 1,
-        "primaryDataP75Ms": 529
+        "ttfbMs": 1.1000000014901161,
+        "primaryDataP75Ms": 534.9000000022352
       }
     }
   ],
   "load": {
     "concurrentUsers": 1,
     "errorCount": 0,
-    "p95Ms": 0.777791000000434,
-    "baselineP95Ms": 4.042459000000235,
-    "slowdownRatio": 0.1924054146252043
+    "p95Ms": 0.9583329999986745,
+    "baselineP95Ms": 3.28416599999764,
+    "slowdownRatio": 0.29180406836906636
   },
   "coldStart": {
     "strategy": "measured-samples",
@@ -65,7 +65,7 @@
     {
       "routeId": "primary-phone",
       "metric": "lcpP75Ms",
-      "actual": 984,
+      "actual": 1016,
       "limit": 2500,
       "comparison": "<=",
       "pass": true,
@@ -74,7 +74,7 @@
     {
       "routeId": "primary-phone",
       "metric": "inpP75Ms",
-      "actual": 64,
+      "actual": 72,
       "limit": 200,
       "comparison": "<=",
       "pass": true,
@@ -92,7 +92,7 @@
     {
       "routeId": "primary-phone",
       "metric": "dynamicTtfbP95Ms",
-      "actual": 3.5,
+      "actual": 7.700000002980232,
       "limit": 800,
       "comparison": "<=",
       "pass": true,
@@ -101,7 +101,7 @@
     {
       "routeId": "primary-phone",
       "metric": "primaryDataP75Ms",
-      "actual": 1441.9000000022352,
+      "actual": 1460.5,
       "limit": 1500,
       "comparison": "<=",
       "pass": true,
@@ -110,7 +110,7 @@
     {
       "routeId": "primary-phone",
       "metric": "initialJavaScriptBytes",
-      "actual": 112354,
+      "actual": 115083,
       "limit": 307200,
       "comparison": "<=",
       "pass": true,
@@ -119,7 +119,7 @@
     {
       "routeId": "primary-phone",
       "metric": "initialTransferBytes",
-      "actual": 117981,
+      "actual": 123114,
       "limit": 2097152,
       "comparison": "<=",
       "pass": true,
@@ -155,7 +155,7 @@
     {
       "routeId": "primary-phone",
       "metric": "repeatDynamicTtfbP95Ms",
-      "actual": 1.199999999254942,
+      "actual": 1.5999999977648258,
       "limit": 800,
       "comparison": "<=",
       "pass": true,
@@ -164,7 +164,7 @@
     {
       "routeId": "primary-phone",
       "metric": "repeatPrimaryDataP75Ms",
-      "actual": 691.8000000007451,
+      "actual": 701.6999999992549,
       "limit": 1500,
       "comparison": "<=",
       "pass": true,
@@ -173,7 +173,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "lcpP75Ms",
-      "actual": 100,
+      "actual": 120,
       "limit": 2500,
       "comparison": "<=",
       "pass": true,
@@ -182,7 +182,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "inpP75Ms",
-      "actual": 64,
+      "actual": 72,
       "limit": 200,
       "comparison": "<=",
       "pass": true,
@@ -200,7 +200,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "dynamicTtfbP95Ms",
-      "actual": 1.5999999977648258,
+      "actual": 1.1000000014901161,
       "limit": 800,
       "comparison": "<=",
       "pass": true,
@@ -209,7 +209,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "primaryDataP75Ms",
-      "actual": 545.3999999985099,
+      "actual": 540.0999999977648,
       "limit": 1500,
       "comparison": "<=",
       "pass": true,
@@ -218,7 +218,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "initialJavaScriptBytes",
-      "actual": 112354,
+      "actual": 115083,
       "limit": 307200,
       "comparison": "<=",
       "pass": true,
@@ -227,7 +227,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "initialTransferBytes",
-      "actual": 117981,
+      "actual": 123114,
       "limit": 2097152,
       "comparison": "<=",
       "pass": true,
@@ -236,7 +236,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "repeatLcpP75Ms",
-      "actual": 28,
+      "actual": 36,
       "limit": 2500,
       "comparison": "<=",
       "pass": true,
@@ -245,7 +245,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "repeatInpP75Ms",
-      "actual": 16,
+      "actual": 24,
       "limit": 200,
       "comparison": "<=",
       "pass": true,
@@ -263,7 +263,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "repeatDynamicTtfbP95Ms",
-      "actual": 1,
+      "actual": 1.1000000014901161,
       "limit": 800,
       "comparison": "<=",
       "pass": true,
@@ -272,7 +272,7 @@
     {
       "routeId": "primary-desktop",
       "metric": "repeatPrimaryDataP75Ms",
-      "actual": 529,
+      "actual": 534.9000000022352,
       "limit": 1500,
       "comparison": "<=",
       "pass": true,
@@ -290,7 +290,7 @@
     {
       "routeId": "load",
       "metric": "loadP95Ms",
-      "actual": 0.777791000000434,
+      "actual": 0.9583329999986745,
       "limit": 1200,
       "comparison": "<=",
       "pass": true,
@@ -299,7 +299,7 @@
     {
       "routeId": "load",
       "metric": "slowdownRatio",
-      "actual": 0.1924054146252043,
+      "actual": 0.29180406836906636,
       "limit": 2,
       "comparison": "<=",
       "pass": true,

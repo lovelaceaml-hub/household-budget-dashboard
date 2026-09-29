@@ -1,3 +1,7 @@
+# Current redesign authority
+
+Anthony requested a complete GPT 6.1 Sol redesign on 2026-09-29, solo and without skills. The current visual system and behavioral review are documented in [REDESIGN-REVIEW.md](REDESIGN-REVIEW.md). The prior frozen target below remains historical.
+
 # Design decision
 
 Direction: Money Desk. Selected explicitly by Anthony on 2026-09-29: "Money Desk (recommended): compact sidebar and bill calendar".

@@ -1,75 +1,50 @@
-# Household Budget Dashboard
+# Money Desk
 
-Open the [local dashboard](http://127.0.0.1:4317) using the Mac launcher. The installed local service starts at login and stays running when its launcher window closes. If another app occupies port 4317, the launcher leaves it alone and reports the conflict.
+Open [Money Desk](http://127.0.0.1:4317/). The separate Mac service starts at login and stays running after the launcher closes. Sidebar sections appear on wide windows; Overview, Budget, Paychecks and More appear on phones. Use Month for the planning period and As of for the observation date.
 
-Use the sidebar on a wide window or the bottom tabs and More on a narrow window. The month defaults to October 2026 until that month begins. Choose Month for historical periods and As of for the observation date.
+## Your daily route
 
-## Financial records
+1. Start with [Overview](http://127.0.0.1:4317/#today). See the next household payday, upcoming obligations, monthly spending and the next useful action. Multiple receipts on one date combine. Estimated pay stays labeled and never becomes confirmed cash.
+2. Open [Paychecks](http://127.0.0.1:4317/#paychecks). Select the receipt to plan. Bills before the following payday appear first; expand all upcoming bills when needed. Category assignments and cash reserves are available separately. Save allocation assigns needs without marking them paid. Draft income can be planned provisionally.
+3. Open [Monthly budget](http://127.0.0.1:4317/#budget). Compare planned, recorded and remaining category amounts. Planning basis shows the source behind an estimate. Expand the category editor to change allowances. Blank means unknown; zero means intentionally zero. Reuse copies only missing rows. Rollover requires complete prior coverage and verified unused funds.
+4. Use [Review and export](http://127.0.0.1:4317/#review) to resolve the targeted inbox, complete weekly/monthly checklists, see spending trends and save a dated editable workbook.
 
-Start with current cash and its observation date. Choose whether the balance is available (already includes bank holds) or posted. Record earmarked money, the cash buffer and essentials allowance. Mark coverage complete only after checking the relevant account period. Unknown balances, plans or major inputs keep the dashboard provisional.
+Cash observed, protected cash and category allowance describe different things. Unknown balances, stale evidence, unclear movements or missing major inputs prevent an affirmative extra-payment result. A known shortage is shown as a cash shortfall. Estimates remain useful planning inputs while their evidence is incomplete.
 
-Plan each paycheck using confirmed dates and take-home amounts. Giving withheld by payroll is recorded separately so it is not deducted from cash twice. Monthly spending counts purchases and refunds. Internal transfers and card, loan or BNPL principal repayments affect cash flow without counting the purchase again. Record fees and interest as expenses.
+## Transactions and imports
 
-Bills retain reported, authorized, bank-cleared and creditor-posted states. A bank debit does not establish creditor receipt or cure status. Link a recorded payment to its obligation and state whether it is reflected in current cash. Autopay funding accounts must have enough money independently of total household cash.
+[Transactions](http://127.0.0.1:4317/#transactions) shows income, purchases, giving, refunds, transfers and repayments. Filter by account, kind, date or merchant. Needs review includes missing categories, uncertain movement kinds and possible duplicate matches. Select individual rows or the current page, choose a category/kind and save the review. Amounts and bank records are retained.
 
-Monthly recurrence clamps to the last day of shorter months. February 29 becomes February 28 in non-leap years. No holiday or weekend shifts are assumed. Price changes apply from their effective date and explicit exceptions remain separate.
+Detailed entry supports signed splits, payment status, source account, cash treatment and linked pending movements. Splits must add exactly to the signed transaction amount. Internal transfers and card, loan and BNPL principal repayments affect cash flow without counting the original purchase again. Record fees and interest as expenses. Giving withheld before net pay is separate from giving paid from deposited cash.
 
-## Imports and sync
+Import CSV previews before saving. Map date, description and signed amount (or debit/credit columns) to the source account. Review duplicates and uncertain matches before committing. A repeated batch does not add its imported rows again. Rules can suggest categories. Recurring suggestions require confirming future amounts and dates before becoming obligations.
 
-CSV import previews rows before saving. Map date, description and signed amount (or debit/credit columns) to a selected account. Duplicate and uncertain matches require review; confirm pending-to-posted matches explicitly when provider IDs change. The same batch can be reimported without adding its transactions again.
+Use Merge same movement only when both entries describe one transaction. It preserves the earlier identity and original reported evidence. Different amounts require a correction or separate records. A pending-to-posted transition is explicitly reviewed when identifiers change. Confirm whether manual or CSV movements are already included in the dated account balance.
 
-Connect SimpleFIN only with a newly issued setup token entered in the local app. The token is claimed only by that explicit action; the resulting access URL stays in Keychain. Startup catch-up and daily refresh happen while the Mac and service run. Manual refresh has a cooldown; daily request attempts are capped. Failed sync keeps existing records and displays stale or incomplete evidence. Check account types after the first import.
+Undo is available after an edit. It expires when newer records or imports arrive, preventing an older snapshot from replacing newer information. Rejected saves retain the previously saved state. Resolve the conflict or choose Discard edits and load latest before editing again.
 
-## Export and recovery
+## Bills, debt and goals
 
-The dashboard is the master record. A dated Excel workbook is an editable snapshot, with ten tabs, formulas, source dates, chart and isolated scenario inputs. Workbook edits do not overwrite the dashboard. Missing values stay unknown.
+[Bills and subscriptions](http://127.0.0.1:4317/#bills) includes BNPL, renewals, annual costs and a monthly calendar (agenda on phones). The bill register displays the original schedule anchor; the calendar expands its repeating dates. Edit a bill to maintain price changes, schedule exceptions and dated funding/payments. Each due date keeps its own payment status, funding account and linked bank transaction. Unknown installment reserves use a planning checkpoint, not a contractual due date.
 
-Private storage must be configured before exporting or backing up. Backups are transactionally consistent encrypted logical SQLite snapshots, created in memory without plaintext temporary database files. They include financial state, revision and non-secret sync metadata. The encryption key stays in Keychain, outside the backup. Restore checks the checksum, encryption, schema and full state, then preserves an encrypted recovery backup before replacement. Restore cannot reconnect a bank without its Keychain credentials.
+Monthly recurrence clamps to the last day of shorter months. No holiday/weekend shift is assumed. Cancellation deadlines are reminders; only a confirmed service end stops renewals. Unknown autopay stays labeled as needing confirmation. Autopay accounts need enough cash individually.
 
-Keep access to the Mac Keychain when migrating machines. A backup without its encryption key cannot be decrypted. No payments, cancellations, disputes or purchases are performed by this app.
+[Debt and credit](http://127.0.0.1:4317/#debt) preserves dated balances, APR, minimums, ownership, utilization, follow-ups and credit scores with their model/source. Authorized-user cards do not become household payment liabilities. Bank clearing does not establish creditor posting, cure amounts or current lender status. The payoff comparison assumes a constant APR and does not authorize a payment.
 
-## Daily workflow
+[Savings](http://127.0.0.1:4317/#savings) shows emergency and sinking funds, progress, target dates and contribution estimates. Edit a goal or expand Record a contribution. Recording progress does not transfer money in the bank. Goal edits retain their planning source notes.
 
-1. Review Today for missing evidence and the next action. In Connections, expand Accounts and balance evidence to update dated balances and coverage. Expand Planning settings for the cash buffer and essentials allowance; blank stays unknown.
-2. Review purchases in Transactions. Principal repayments and transfers stay in the detailed editor with their original status. Use Import CSV to preview a file before committing it. Rules can suggest categories; recurring suggestions become unconfirmed obligations only after you explicitly add them.
-3. In Budget / Paychecks, select the needs a paycheck should cover, then Save allocation. A known estimate may be planned provisionally, but the app does not treat the bill as paid or safe-to-pay. Use Monthly budget for editable category plans and 12 month outlook and what-if to compare isolated changes.
-4. Manage due dates, installments and renewals in Bills + Subscriptions + BNPL; record ownership and source dates in Debt / Credit; maintain savings targets in Savings. Authorized-user cards are tracked separately from household debt liability.
-5. In Review + Export, export the current editable workbook or create an encrypted backup. Restoring requires selecting an existing verified backup and checking the replacement confirmation. The current dashboard is backed up before replacement.
+## Accounts and SimpleFIN
 
-If a save says the budget changed, your edits remain visible. Choose Discard edits and load latest to recover, then reapply the intended change. The current app is a single-household workspace; separate tabs can conflict.
+[Accounts and connection](http://127.0.0.1:4317/#connections) shows connection status, account typing and source evidence. A saved connection does not need a new setup token for ordinary refreshes. Connect or replace SimpleFIN only with a new one-use token entered directly in the app; the field clears immediately and the resulting credential stays in Mac Keychain.
 
-## Dated payments, receipt matching, and recovery
+The service performs startup catch-up and daily checks while the Mac runs. Manual refresh has a cooldown and request attempts are capped. Retrieval uses windows of up to 45 days with a five-day overlap. Older gaps need CSV/manual history. A refresh does not guarantee newer bank data. Failed connections preserve records and show errors, rather than replacing balances with zero.
 
-In Bills, edit a schedule and open **Dated funding and payments** to record each installment or monthly payment separately. The original recurrence date stays unchanged. A cancel-by date is a reminder; only a confirmed service end stops renewals. Link payments from the correct funding account. A partial payment leaves the remaining amount protected.
+Expand Accounts and balance evidence to update dates and coverage. Choose available balance when it includes pending holds, or posted balance when it does not. Account type confirmation and history completeness are separate. Mark complete only after checking balances, dates, coverage and errors. Planning settings hold cash buffer and essentials allowance; blank stays unknown.
 
-Imported or manually entered movements may need a cash-treatment decision. In Transactions, open the detailed editor and confirm whether the movement is already included in the dated balance. Review suspected duplicates using **Merge same movement** only when both records describe one movement; the earlier local identity and reported evidence are retained. Different amounts need correction or separate entries. A discovered bank source can be linked to an existing manual account under Connections, followed by coverage and transaction review.
+## Excel and recovery
 
-Link a received paycheck to its matching income transaction in Manage paychecks. Other received paychecks continue to count, while future receipts do not count in an earlier snapshot. Monthly rollover can be entered only against verified unused prior-month funds, after enabling the category's rollover option. The overall monthly remaining amount includes uncategorized spending.
+Export saves privately and offers Show saved file in Finder. Download a browser copy is a separate choice. Excel contains Overview, Monthly Budget, Transactions, Paychecks, Bills, Subscriptions, BNPL, Debt and Credit, Savings Goals and Assumptions, with formulas, dates, filters, printable summaries and scenario inputs. The dashboard is the master record; workbook changes stay in that dated copy.
 
-Review includes editable weekly and monthly checklists. Marking a task records the chosen snapshot date. A new period requires a new completion. Undo is unavailable after newer records arrive or an import commits, protecting those records from an older edit.
+Backups are consistent encrypted snapshots containing financial state, revision and non-secret sync metadata. The encryption key remains in Keychain, outside backups. Restore verifies integrity, encryption, schema and state, then preserves a recovery backup before replacing the dashboard. It requires selecting a listed backup and explicitly confirming replacement. Preserve the Mac Keychain when migrating machines; an encrypted backup alone cannot recover its key or reconnect a bank.
 
-Export saves the workbook in the configured private output folder. **Show saved file in Finder** reveals that original. **Download a browser copy** is a separate choice and follows the browser's download destination.
-
-### Initial bank history
-
-SimpleFIN imports up to45 days per request with a five-day overlap on later syncs. Older gaps need CSV or manual records before confirming history completeness. A saved connection does not confirm account types or transaction categories; review those before relying on budget totals.
-
-## Improved daily workflow
-
-1. Start on Today. The setup checklist includes older imported records even when October is the planning month. Follow the highlighted next action.
-2. In Connections, confirm each imported account type. This changes its classification only; history completeness is separate. A saved SimpleFIN connection does not need another setup token for ordinary refreshes.
-3. In Transactions, search by merchant, filter by account/kind/date, and select the visible page or individual rows. Choose a category and/or movement kind, then save and review the selected entries. Income, transfers and repayments are visible. Splits and possible duplicate matches require individual review. Classifying a transfer or repayment prevents it from being counted as ordinary spending.
-4. In Budget / Paychecks, preview a pay schedule and save draft dates. Confirm actual dates and take-home amounts separately. Existing paycheck dates are preserved. Copy previous category plans only into missing rows; explicit unknowns and rollover are not overwritten.
-5. In Bills, use the monthly calendar (phone agenda) to open a scheduled obligation. Review the individual dated payment separately from its repeating schedule. Subscription totals reflect scheduled price changes and confirmed service end dates. A cancellation deadline is still a reminder, not an instruction to cancel.
-
-Review + Export contains six-month spending trends and visible review checklists. Partial periods and unclassified imports remain clearly provisional. Savings shows remaining targets and required monthly contributions. Debt includes a separate constant-APR payoff estimate; it does not authorize a payment or establish available cash. Excel includes the imported classification-review status and whether account type is confirmed.
-
-If a save is rejected, the prior saved records remain displayed. Resolve the message or reload the latest records before editing again. An Undo from an earlier revision cannot replace newer imports.
-
-## Populated estimates
-
-Money Desk can contain a starting plan based on supplied documents and observed bank patterns. Read the source note alongside an estimated bill, paycheck or category allowance to see its basis. An estimated payday appears on Today; draft income contributes to the estimated forecast but never to confirmed available cash. Draft paycheck assignments can be edited without claiming the paycheck is guaranteed or received.
-
-Monthly payment reserves with unknown schedules use a funding checkpoint, not a contractual due date. Replace them with the actual remaining installments when available. Merchant categories are editable, and unclear person-to-person movements or check payees remain in targeted review. Proposed savings goals do not represent money already set aside.
-
-The Excel export includes source notes and separate confirmed and estimated forecast columns. Its edits stay in that dated workbook.
+Active SQLite stays outside Git and cloud sync. Exports and encrypted snapshots go to the configured private destination. The app performs no payments, cancellations, purchases, disputes or creditor communications.

@@ -1,5 +1,5 @@
 import type {BudgetState,Snapshot}from '../shared/domain.js';
-export type View='today'|'transactions'|'budget'|'bills'|'debt'|'savings'|'review'|'connections'|'more';
+export type View='paychecks'|'today'|'transactions'|'budget'|'bills'|'debt'|'savings'|'review'|'connections'|'more';
 export interface PanelProps {state:BudgetState;snapshot:Snapshot;month:string;asOf:string;busy:boolean;fixtureMode:boolean;save:(state:BudgetState)=>Promise<void>;refresh:()=>Promise<void>;notify:(message:string)=>void;navigate:(view:View)=>void;}
 export const money=(value:number|null|undefined)=>value==null?'Unknown':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(value/100);
 export const dateLabel=(value:string|null|undefined)=>value?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(value+'T12:00:00Z')):'Unknown';
