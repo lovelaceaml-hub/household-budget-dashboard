@@ -76,16 +76,19 @@ export function occurrencesBetween(obligation: Obligation, from: DateOnly, throu
     return (monthNumber(date.slice(0, 7)) - monthNumber(obligation.dueDate.slice(0, 7))) / interval < obligation.installmentsRemaining!;
   });
   return limited.filter(date => date >= from && date <= through && date >= obligation.dueDate)
-    .filter(date => !obligation.cancellationDate || date <= obligation.cancellationDate)
+    .filter(date => !obligation.serviceEndDate || date <= obligation.serviceEndDate)
     .map(date => ({...obligation, id: `${obligation.id}@${date}`, dueDate: date, amountCents: amountFor(obligation, date),
       status: date === obligation.dueDate ? obligation.status : 'unpaid',
       cashReflected: date === obligation.dueDate && obligation.cashReflected,
-      paymentTransactionId: date === obligation.dueDate ? obligation.paymentTransactionId : undefined }))
+      fundedCents: date === obligation.dueDate ? obligation.fundedCents : 0,
+      paymentTransactionId: date === obligation.dueDate ? obligation.paymentTransactionId : undefined,
+      ...obligation.occurrencePayments?.find(p => p.date === date) }))
     .filter(o => !o.exceptions?.some(x => x.date === o.dueDate && x.skip));
 }
 
+export const isEffectiveMovement = (t:Transaction):boolean => ['posted','bank-cleared','creditor-posted'].includes(t.status);
 function effectiveTransactions(state: BudgetState, through: DateOnly): Transaction[] {
-  const posted = new Set(state.transactions.filter(t => t.status === 'posted').map(t => t.pendingId).filter(Boolean));
+  const posted = new Set(state.transactions.filter(t => t.date <= through && isEffectiveMovement(t)).map(t => t.pendingId).filter(Boolean));
   return state.transactions.filter(t => t.date <= through && !posted.has(t.id));
 }
 function spendingAmount(t: Transaction): number {
@@ -101,8 +104,8 @@ function actualForCategory(t: Transaction, categoryId: string): number {
   return t.categoryId === categoryId ? spendingAmount(t) : 0;
 }
 function periodCovered(state: BudgetState, month: string, end: DateOnly): boolean {
-  return state.accounts.filter(a => cashTypes.has(a.type)).length > 0 && state.accounts.filter(a => cashTypes.has(a.type)).every(a =>
-    a.complete && !!a.coverageStart && a.coverageStart <= `${month}-01` && !!a.coverageEnd && a.coverageEnd >= end);
+  return state.accounts.length > 0 && state.accounts.every(a =>
+    !a.error && a.complete && !!a.coverageStart && a.coverageStart <= `${month}-01` && !!a.coverageEnd && a.coverageEnd >= end);
 }
 function monthlyCategories(state: BudgetState, month: string, asOf: DateOnly, txs: Transaction[], missing: string[]): MonthlyCategory[] {
   const prior = addMonths(month, -1), priorEnd = `${prior}-${daysInMonth(prior)}`;
@@ -135,8 +138,9 @@ function cashView(state: BudgetState, asOf: DateOnly, month: string, txs: Transa
     }
     if (!a.complete || !a.coverageStart || a.coverageStart > `${month}-01` || !a.coverageEnd || a.coverageEnd < asOf) missing.push(`${a.name}: transaction coverage incomplete`);
     if (a.error) missing.push(`${a.name}: account error`);
-    for (const t of txs.filter(t => t.accountId === a.id && t.amountCents < 0 && !t.cashReflected)) {
-      if (a.balanceBasis === 'available' && t.status === 'pending') continue;
+    for (const t of txs.filter(t => t.accountId === a.id && t.amountCents < 0 && (!t.cashReflected || t.cashTreatmentConfirmed === false))) {
+      if (t.cashTreatmentConfirmed === false) missing.push(`${a.name}: movement cash treatment needs confirmation`);
+      if (t.cashTreatmentConfirmed !== false && a.balanceBasis === 'available' && t.status === 'pending') continue;
       unreflected.push(-money(t.amountCents, 'unreflected payment'));
       reservedTxIds.add(t.id);
       unreflectedByAccount.set(a.id, money((unreflectedByAccount.get(a.id) ?? 0) - t.amountCents, 'account reservation'));
@@ -178,40 +182,39 @@ export function buildSnapshot(state: BudgetState, month: string, asOf: DateOnly)
   const txs = effectiveTransactions(state, asOf);
   if (txs.some(t => t.pendingId === 'review-required')) missing.push('Pending and posted transaction match needs review');
   const categories = monthlyCategories(state, month, asOf, txs, missing);
+  for (const a of state.accounts) { if (!a.complete || a.error || !a.coverageStart || a.coverageStart > `${month}-01` || !a.coverageEnd || a.coverageEnd < asOf) missing.push(`${a.name}: transaction coverage incomplete`); }
   const nextPayday = state.paychecks.filter(p => p.date >= asOf && !p.received && p.confirmed && p.netCents !== null).map(p => p.date).sort()[0] ?? null;
   if (!nextPayday) missing.push('Next confirmed payday missing');
   const horizon = nextPayday ?? dateFromDay(dayNumber(asOf) + 30);
   const oldestDue = state.obligations.map(o => o.dueDate).sort()[0];
   const lookback = [oldestDue, `${addMonths(month, -1)}-01`, `${state.settings.budgetStart}-01`].filter((x): x is string => !!x).sort()[0];
-  const allDue = state.obligations.flatMap(o => occurrencesBetween(o, lookback, dateFromDay(dayNumber(asOf) + 45))).filter(o => o.dueDate >= asOf || o.status === 'unpaid');
+  const allDue = state.obligations.flatMap(o => occurrencesBetween(o, lookback, [horizon,dateFromDay(dayNumber(asOf) + 45)].sort().at(-1)!));
   const upcoming = allDue.filter(o => !paidStatuses.has(o.status) || !o.cashReflected).sort((a,b) => a.dueDate.localeCompare(b.dueDate));
   const {cash, unreflected, reservedTxIds, unreflectedByAccount} = cashView(state, asOf, month, txs, missing);
-  const reflectedTxIds = new Set(txs.filter(t => t.cashReflected).map(t => t.id));
-  const linked = new Set(txs.filter(t => t.amountCents < 0).map(t => t.linkedObligationId).filter(Boolean));
-  const reserve = upcoming.filter(o => o.dueDate <= horizon && !o.cashReflected).map(o => {
+  // The transaction reserves its unreflected movement; only the unpaid remainder belongs here.
+  const remainingFor = (o:Obligation):number => {
+    if (o.cashReflected) return 0;
     if (o.amountCents === null || !o.confirmed) { missing.push(`${o.name}: amount or confirmation missing`); return 0; }
-    if (o.paymentTransactionId && reflectedTxIds.has(o.paymentTransactionId)) return 0;
-    if (linked.has(o.id.split('@')[0]) && (o.paymentTransactionId && (reservedTxIds.has(o.paymentTransactionId) || reflectedTxIds.has(o.paymentTransactionId)) || o.dueDate === state.obligations.find(x => x.id === o.id.split('@')[0])?.dueDate)) return 0;
-    return money(o.amountCents, 'obligation amount');
-  });
-  const autopayDue = upcoming.filter(o => o.autopay && o.dueDate <= horizon && !o.cashReflected);
-  const autopayAccountIds = new Set(autopayDue.map(o => o.accountId).filter((x):x is string => !!x));
+    const source = state.obligations.find(x => o.id === `${x.id}@${o.dueDate}`);
+    const payments = txs.filter(t => t.amountCents < 0 && (t.id === o.paymentTransactionId || t.linkedObligationId === o.id || (o.dueDate === source?.dueDate && t.linkedObligationId === source.id)));
+    let covered = 0;
+    for (const t of payments) {
+      if (o.accountId && t.accountId !== o.accountId) { missing.push(`${o.name}: payment funding account mismatch`); continue; }
+      if (t.cashTreatmentConfirmed === false) missing.push(`${o.name}: payment cash treatment needs confirmation`);
+      if (t.cashReflected || reservedTxIds.has(t.id) || (state.accounts.find(a=>a.id===t.accountId)?.balanceBasis==='available' && t.status==='pending')) covered += -t.amountCents;
+    }
+    return Math.max(0, o.amountCents-covered);
+  };
+  const due = upcoming.filter(o => o.dueDate <= horizon);
+  const remainders = new Map(due.map(o => [o.id,remainingFor(o)]));
+  const reserve = [...remainders.values()];
+  const autopayDue = due.filter(o => o.autopay && !o.cashReflected);
   for (const o of autopayDue.filter(o => !o.accountId)) missing.push(`${o.name}: autopay funding account missing`);
-  for (const id of autopayAccountIds) {
-    const a = state.accounts.find(x => x.id === id && cashTypes.has(x.type));
-    if (!a || a.balanceCents === null) { missing.push(`Autopay funding account ${id}: balance missing`); continue; }
-    const obligationsForAccount = autopayDue.filter(o => o.accountId === id);
-    if (obligationsForAccount.some(o => o.amountCents === null || !o.confirmed)) continue;
-    const unlinkedDue = obligationsForAccount.filter(o => {
-      const sourceId = o.id.split('@')[0];
-      const sourceDue = state.obligations.find(x => x.id === sourceId)?.dueDate;
-      const linkedFromAccount = o.dueDate === sourceDue && txs.some(t => t.accountId === id && t.linkedObligationId === sourceId && t.amountCents < 0);
-      const paymentFromAccount = !!o.paymentTransactionId && txs.some(t => t.id === o.paymentTransactionId && t.accountId === id && t.amountCents < 0);
-      return !linkedFromAccount && !paymentFromAccount;
-    });
-    const need = sum(unlinkedDue.map(o => money(o.amountCents!, 'autopay amount')));
-    const accountCash = money(a.balanceCents - money(a.earmarkedCents ?? 0, 'earmark') - (unreflectedByAccount.get(id) ?? 0), 'funding cash');
-    if (accountCash < need) missing.push(`${a.name}: insufficient cash for autopay`);
+  for (const id of new Set(autopayDue.map(o=>o.accountId).filter(Boolean))) {
+    const a = state.accounts.find(x => x.id===id && cashTypes.has(x.type));
+    if (!a || a.balanceCents===null) { missing.push('Autopay funding account balance missing'); continue; }
+    const need = sum(autopayDue.filter(o=>o.accountId===id).map(o=>remainders.get(o.id)??0));
+    if (a.balanceCents-(a.earmarkedCents??0)-(unreflectedByAccount.get(a.id)??0)<need) missing.push(`${a.name}: insufficient cash for autopay`);
   }
   if(state.settings.cashBufferCents == null)missing.push('Cash buffer not confirmed');
   if(state.settings.essentialsAllowanceCents == null)missing.push('Essentials allowance not confirmed');
@@ -221,19 +224,22 @@ export function buildSnapshot(state: BudgetState, month: string, asOf: DateOnly)
   const available = cash === null || missing.length ? null : money(cash - reserved, 'available cash');
   const monthTxs = txs.filter(t => t.date.slice(0,7) === month);
   const incomeTxs = monthTxs.filter(t => t.kind === 'income' && ['posted','bank-cleared','creditor-posted'].includes(t.status));
-  const income = incomeTxs.length ? sum(incomeTxs.map(t => Math.max(0, money(t.amountCents, 'income')))) : sum(state.paychecks.filter(p => p.date.slice(0,7) === month && p.received && p.netCents !== null).map(p => money(p.netCents!, 'received paycheck')));
+  const receipts = state.paychecks.filter(p => p.date.slice(0,7) === month && p.date <= asOf && p.received);
+  const income = sum(incomeTxs.map(t => Math.max(0,t.amountCents))) + sum(receipts.filter(p => p.netCents!==null && !incomeTxs.some(t=>t.id===p.receiptTransactionId)).map(p=>p.netCents!));
   const spent = sum(monthTxs.map(spendingAmount));
-  const postedCashOut = monthTxs.filter(t => t.status === 'posted' && t.amountCents < 0 && state.accounts.some(a => a.id === t.accountId && cashTypes.has(a.type)));
+  const postedCashOut = monthTxs.filter(t => isEffectiveMovement(t) && t.amountCents < 0 && state.accounts.some(a => a.id === t.accountId && cashTypes.has(a.type)));
   const debtPayments = sum(postedCashOut.filter(t => ['card-payment','bnpl-payment','loan-payment'].includes(t.kind)).map(t => -money(t.amountCents, 'debt payment')));
   const cashOut = sum(postedCashOut.filter(t => t.kind !== 'transfer').map(t => -money(t.amountCents, 'cash outflow')));
-  const giving = sum(monthTxs.filter(t => t.kind === 'giving').map(spendingAmount)) + sum(state.paychecks.filter(p => p.date.slice(0,7) === month && p.received).map(p => money(p.givingWithheldCents, 'giving withheld')));
+  const giving = sum(monthTxs.filter(t => t.kind === 'giving').map(spendingAmount)) + sum(receipts.map(p => money(p.givingWithheldCents, 'giving withheld')));
   const debtBalances = state.debts.filter(d=>d.liability!=='authorized-user').map(d => d.balanceCents);
   const debtTotal = !debtBalances.length || debtBalances.some(v => v === null) ? null : sum(debtBalances.map(v => money(v!, 'debt balance')));
   const credit = state.debts.filter(d => d.kind === 'credit');
   const limit = credit.some(d => d.creditLimitCents === null || d.balanceCents === null) ? null : sum(credit.map(d => money(d.creditLimitCents!, 'credit limit')));
   const utilization = limit && limit > 0 ? sum(credit.map(d => money(d.balanceCents!, 'credit balance'))) / limit * 100 : null;
-  const savings = sum(monthTxs.filter(t => t.kind === 'transfer' && ['posted','bank-cleared','creditor-posted'].includes(t.status) && state.accounts.some(a => a.id === t.accountId && a.type === 'savings') && t.amountCents > 0).map(t => money(t.amountCents, 'savings transfer')));
-  return {asOf,month,state,categories,cashCents:cash,reservedCents:reserved,availableCents:available,safeToPay:available !== null && available >= 0,missingEvidence:[...new Set(missing)],nextPayday,upcomingObligations:upcoming,incomeCents:income,spendingCents:spent,debtPaymentsCents:debtPayments,cashOutCents:cashOut,givingCents:giving,savingsCents:savings,forecast:forecast(state,month),debtTotalCents:debtTotal,utilizationPercent:utilization,provisional:missing.length > 0};
+  const savings = sum(monthTxs.filter(t => t.kind === 'transfer' && ['posted','bank-cleared','creditor-posted'].includes(t.status) && state.accounts.some(a => a.id === t.accountId && a.type === 'savings')).map(t => money(t.amountCents, 'savings transfer')));
+  const plannedCents = categories.some(c=>c.plannedCents===null) ? null : sum(categories.map(c=>c.plannedCents!+c.rolloverCents));
+  const remainingCents = plannedCents===null ? null : plannedCents-spent;
+  return {asOf,month,state,categories,plannedCents,remainingCents,cashCents:cash,reservedCents:reserved,availableCents:available,safeToPay:available !== null && available >= 0,missingEvidence:[...new Set(missing)],nextPayday,upcomingObligations:upcoming,incomeCents:income,spendingCents:spent,debtPaymentsCents:debtPayments,cashOutCents:cashOut,givingCents:giving,savingsCents:savings,forecast:forecast(state,month),debtTotalCents:debtTotal,utilizationPercent:utilization,provisional:missing.length > 0};
 }
 
 export interface Scenario { paycheckDeltaCents?:Cents; obligationChanges?:Record<string,Cents>; plannedChanges?:Record<string,Cents>; }
