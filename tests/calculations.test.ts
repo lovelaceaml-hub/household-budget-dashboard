@@ -187,3 +187,5 @@ test('unresolved pending match blocks available cash and does not double posted 
 test('missing essentials and cash buffer are not assumed to be zero',()=>{const s=state();delete s.settings.essentialsAllowanceCents;s.settings.cashBufferCents=null;const snap=buildSnapshot(s,'2026-10','2026-10-05');assert.equal(snap.availableCents,null);assert.ok(snap.missingEvidence.includes('Essentials allowance not confirmed'));});
 
 test('pending income does not count as received income',()=>{const s=state();s.transactions=[tx({kind:'income',amountCents:50000,status:'pending'})];assert.equal(buildSnapshot(s,'2026-10','2026-10-05').incomeCents,0);});
+
+test('authorized-user card is tracked but not household debt liability',()=>{const s=state();s.debts=[{id:'au',name:'Fictional AU card',owner:'Other owner',liability:'authorized-user',balanceCents:100000,balanceDate:'2026-10-05',aprPercent:20,minimumCents:1000,creditLimitCents:200000,kind:'credit',status:'Current'}];assert.equal(buildSnapshot(s,'2026-10','2026-10-05').debtTotalCents,null);});

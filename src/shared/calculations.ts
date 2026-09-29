@@ -227,7 +227,7 @@ export function buildSnapshot(state: BudgetState, month: string, asOf: DateOnly)
   const debtPayments = sum(postedCashOut.filter(t => ['card-payment','bnpl-payment','loan-payment'].includes(t.kind)).map(t => -money(t.amountCents, 'debt payment')));
   const cashOut = sum(postedCashOut.filter(t => t.kind !== 'transfer').map(t => -money(t.amountCents, 'cash outflow')));
   const giving = sum(monthTxs.filter(t => t.kind === 'giving').map(spendingAmount)) + sum(state.paychecks.filter(p => p.date.slice(0,7) === month && p.received).map(p => money(p.givingWithheldCents, 'giving withheld')));
-  const debtBalances = state.debts.map(d => d.balanceCents);
+  const debtBalances = state.debts.filter(d=>d.liability!=='authorized-user').map(d => d.balanceCents);
   const debtTotal = !debtBalances.length || debtBalances.some(v => v === null) ? null : sum(debtBalances.map(v => money(v!, 'debt balance')));
   const credit = state.debts.filter(d => d.kind === 'credit');
   const limit = credit.some(d => d.creditLimitCents === null || d.balanceCents === null) ? null : sum(credit.map(d => money(d.creditLimitCents!, 'credit limit')));
