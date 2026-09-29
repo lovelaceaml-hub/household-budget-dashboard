@@ -38,3 +38,13 @@ Duplicates/pending transitions/transfers/card and BNPL payments/refunds/giving/p
 - 2026-09-29: Anthony selected Money Desk explicitly. Full selected prototype now in progress. Both direction previews passed isolated browser interaction and responsive checks. No production UI yet.
 
 - 2026-09-29: Full Money Desk clickable prototype completed and browser-tested at desktop and phone widths; explicit prototype approval requested. Backend integration reports 45 passing fictional tests. Root initialized private runtime from the handoff and configured private Drive storage; original records unchanged. No personal values entered source, screenshots, or reviewer payloads. Actual bank connection remains unconfigured.
+
+## Frozen design targets
+
+- Target money-desk-v1, approved by Anthony 2026-09-29: "Approve and build this design".
+- Selected Money Desk documented in docs/DESIGN.md. Committed directions and prototype under docs/design/, prototype source d9041cd integrated 5d4db76.
+- Frozen references: docs/design/reference-candidates/manifest.json and seven SHA-256 verified PNGs. Phone390x844 and desktop1440x900, locale en-US, timezone America/Los_Angeles, reduced motion, viewport screenshots, fictional fixture.
+- Required primary phone/desktop, decisive transactions phone, empty/loading/error/success phone states. Production uses same real components with a fictional fixture, never separate static markup to pass comparisons.
+- Material deviations return to Anthony; non-material accessibility fixes allowed.
+
+- 2026-09-29: Prototype approval received. Production UI lanes authorized. Backend reports49 tests and zero dependency audit findings. Real private snapshot restored in memory with matching state hash and active data unchanged.

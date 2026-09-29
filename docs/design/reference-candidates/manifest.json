@@ -1,5 +1,5 @@
 {
-  "status": "pending-prototype-approval",
+  "status": "approved",
   "sourceCommit": "d9041cd",
   "viewportMode": "viewport-only",
   "cases": [
@@ -66,5 +66,10 @@
       "file": "success-phone.png",
       "sha256": "285fbf47449b58ee7990aeb304ce3f7b53f3a3b9669e9bd1d0096432834bd31b"
     }
-  ]
+  ],
+  "targetId": "money-desk-v1",
+  "approvedBy": "Anthony",
+  "approvedOn": "2026-09-29",
+  "approvalNote": "Approve and build this design",
+  "approvalRevision": 1
 }

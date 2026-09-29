@@ -9,3 +9,7 @@ Direction evidence: docs/design/directions/money-desk/index.html and docs/design
 Visual contract: charcoal sidebar, pale sage canvas, compact calendar-led workspace, lime emphasis and native sans-serif type. Preserve hierarchy, dense useful tables, explicit source status and one dominant next action. Phone composes stacked actions and bottom navigation. No external visual assets. Fictional fixtures only.
 
 Full prototype: docs/design/prototype/index.html (in preparation). Frozen manifest and production target pending explicit prototype approval.
+
+## Full prototype approved
+
+Anthony approved on 2026-09-29 with exact response: "Approve and build this design". Target money-desk-v1. Source prototype commit d9041cd (integrated as 5d4db76). Seven reference images and SHA-256 hashes in docs/design/reference-candidates/manifest.json are frozen; the directory name describes their origin, status is approved. No material visual deviations authorized. Actual React components must match using fictional fixture data, never a static prototype bypass.
