@@ -2,7 +2,7 @@
 
 Goal: Give Anthony one private place to plan each paycheck, track monthly spending, manage upcoming obligations, and measure debt and savings progress.
 
-Read docs/PLAN.md, docs/HANDOFF.md, and docs/CONTRACT.md before work. This is a separate Mac-only app. Never modify Family budget or Finances repositories. Never put real balances, transactions, source records, tokens, personal identifiers, or financial screenshots in this repository, logs, fixtures, or reviewer payloads. Fictional fixtures only. User financial data belongs in the private local runtime database and approved private Drive exports/backups. No analytics or external AI financial processing.
+Read docs/PLAN.md, docs/HANDOFF.md, and docs/CONTRACT.md before work. This is a separate Mac-only app. Never modify the Finances repository. (The old Family Budget app was deleted on 2026-09-30.) Never put real balances, transactions, source records, tokens, personal identifiers, or financial screenshots in this repository, logs, fixtures, or reviewer payloads. Fictional fixtures only. User financial data belongs in the private local runtime database and approved private Drive exports/backups. No analytics or external AI financial processing.
 
 Approved routing: controller GPT-6 Astra medium; coordinator GPT-6 Astra medium; writers GPT-6 Sol medium; critic GPT-6 Sol xhigh; separate final reviewer GPT-6 Astra high. Supporting GPT-6 Luna max allowed. No Terra roles and no non-GPT-6 models. One integrated independent review only, then coordinator corrects and reruns tests; unresolved findings escalate to Anthony. No further review rounds.
 
