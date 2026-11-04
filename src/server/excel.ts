@@ -11,6 +11,9 @@ const PALE = 'FFEAF2F9';
 const UNKNOWN = 'Unknown';
 const FORECAST_HEADER = 19;
 const FIRST_FORECAST_ROW = FORECAST_HEADER + 1;
+const OVERVIEW_TOTAL_DEBT = 'B17';
+const OVERVIEW_UTILIZATION = 'B18';
+const AUTHORIZED_USER = 'Authorized user (not household debt)';
 type Sheet = ExcelJS.Worksheet;
 type Value = string | number | boolean | null | ExcelJS.CellFormulaValue;
 
@@ -142,12 +145,19 @@ export async function createWorkbook(snapshot: Snapshot): Promise<Buffer> {
   overview.autoFilter = { from: `A${FORECAST_HEADER}`, to: `H${Math.max(FIRST_FORECAST_ROW, FORECAST_HEADER + snapshot.forecast.length)}` };
   overview.pageSetup.printArea = `A1:H${Math.max(34, FIRST_FORECAST_ROW + 1 + snapshot.forecast.length + snapshot.missingEvidence.length)}`;
   const budget = setup(book, 'Monthly Budget', 'Monthly budget', snapshot, ['Category', 'Group', 'Planned', 'Actual', 'Rollover', 'Remaining', 'Coverage', 'Plan basis']);
+  const budgetFirst = budget.lastRow!.number + 1;
   for (const item of snapshot.categories) {
     const row = budget.lastRow!.number + 1;
     const category = snapshot.state.categories.find(c => c.id === item.categoryId);
     addRow(budget, [item.name, category?.group ?? UNKNOWN, money(item.plannedCents), money(item.actualCents), money(item.rolloverCents), item.remainingCents == null ? '  Unknown' : { formula: `C${row}-D${row}+E${row}`, result: item.remainingCents / 100 }, item.plannedCents == null ? '  Unknown plan' : snapshot.provisional ? '  Provisional or partial' : '  Computed snapshot', snapshot.state.budgetLines.find(b=>b.month===snapshot.month&&b.categoryId===item.categoryId)?.sourceNote??'']);
   }
-  addRow(budget,['Overall monthly plan','Includes verified rollover',money(snapshot.plannedCents),money(snapshot.spendingCents),0,money(snapshot.remainingCents),'Includes uncategorized spending']);
+  const budgetLast = budget.lastRow!.number, overallRow = budgetLast + 1;
+  const livePlan = snapshot.plannedCents != null && snapshot.categories.length > 0;
+  addRow(budget,['Overall monthly plan','Includes verified rollover',
+    livePlan ? { formula: `SUM(C${budgetFirst}:C${budgetLast})+SUM(E${budgetFirst}:E${budgetLast})`, result: snapshot.plannedCents! / 100 } : money(snapshot.plannedCents),
+    money(snapshot.spendingCents),0,
+    livePlan && snapshot.remainingCents != null ? { formula: `C${overallRow}-D${overallRow}`, result: snapshot.remainingCents / 100 } : money(snapshot.remainingCents),
+    'Includes uncategorized spending']);
   finish(budget, [3, 4, 5, 6]);
   const tx = setup(book, 'Transactions', 'Transactions', snapshot, ['Date', 'Account', 'Description', 'Movement', 'Kind', 'Status', 'Category', 'Source', 'Cash reflected', 'Coverage start', 'Coverage end', 'Account complete','Cash treatment confirmed','Original movement evidence','Classification reviewed','Account type','Classification basis']);
   for (const item of snapshot.state.transactions) {
@@ -167,9 +177,16 @@ export async function createWorkbook(snapshot: Snapshot): Promise<Buffer> {
   obligationSheet(book, snapshot, 'subscription', 'Subscriptions');
   obligationSheet(book, snapshot, 'bnpl', 'BNPL');
   const debt = setup(book, 'Debt and Credit', 'Debt and credit', snapshot, ['Name', 'Owner', 'Kind', 'Balance', 'Balance date', 'APR %', 'Minimum', 'Credit limit', 'Utilization', 'Status', 'Follow up', 'Source date', 'Source note', 'Liability']);
+  const debtFirst = debt.lastRow!.number + 1;
   for (const item of snapshot.state.debts) {
     const row = debt.lastRow!.number + 1;
-    addRow(debt, [item.name, item.owner, item.kind, money(item.balanceCents), date(item.balanceDate), item.aprPercent ?? UNKNOWN, money(item.minimumCents), money(item.creditLimitCents), item.balanceCents == null || item.creditLimitCents == null || item.creditLimitCents <= 0 ? UNKNOWN : { formula: `D${row}/H${row}`, result: item.balanceCents / item.creditLimitCents }, item.status, date(item.followupDate), date(item.sourceDate), item.sourceNote ?? UNKNOWN, item.liability==='authorized-user'?'Authorized user (not household debt)':item.liability??'own']);
+    addRow(debt, [item.name, item.owner, item.kind, money(item.balanceCents), date(item.balanceDate), item.aprPercent ?? UNKNOWN, money(item.minimumCents), money(item.creditLimitCents), item.balanceCents == null || item.creditLimitCents == null || item.creditLimitCents <= 0 ? UNKNOWN : { formula: `D${row}/H${row}`, result: item.balanceCents / item.creditLimitCents }, item.status, date(item.followupDate), date(item.sourceDate), item.sourceNote ?? UNKNOWN, item.liability==='authorized-user'?AUTHORIZED_USER:item.liability??'own']);
+  }
+  const debtLast = debt.lastRow!.number;
+  if (snapshot.state.debts.length) {
+    const range = (column: string) => `'Debt and Credit'!${column}${debtFirst}:${column}${debtLast}`;
+    if (snapshot.debtTotalCents != null) overview.getCell(OVERVIEW_TOTAL_DEBT).value = { formula: `SUMIFS(${range('D')},${range('N')},"<>${AUTHORIZED_USER}")`, result: snapshot.debtTotalCents / 100 };
+    if (snapshot.utilizationPercent != null) overview.getCell(OVERVIEW_UTILIZATION).value = { formula: `SUMIFS(${range('D')},${range('C')},"credit")/SUMIFS(${range('H')},${range('C')},"credit")`, result: snapshot.utilizationPercent / 100 };
   }
   let scoreRow = Math.max(8, debt.lastRow!.number + 2);
   debt.getCell(`A${scoreRow}`).value = 'Credit scores: model and source date';
