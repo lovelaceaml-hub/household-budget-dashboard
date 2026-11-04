@@ -4,6 +4,7 @@ import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import { emptyState, type Snapshot } from '../src/shared/domain.js';
 import { createWorkbook } from '../src/server/excel.js';
+import { buildSnapshot } from '../src/shared/calculations.js';
 
 function fixture(): Snapshot {
   const state = emptyState();
@@ -56,7 +57,10 @@ test('workbook totals are live formulas that pull from the data tabs', async () 
     { id: 'd1', name: 'Fictional card A', owner: 'Example', balanceCents: 30000, balanceDate: '2026-10-01', aprPercent: 20, minimumCents: 2500, creditLimitCents: 100000, kind: 'credit', status: 'current' },
     { id: 'd2', name: 'Fictional card B', owner: 'Example', balanceCents: 10000, balanceDate: '2026-10-01', aprPercent: 20, minimumCents: 2500, creditLimitCents: 100000, kind: 'credit', status: 'current', liability: 'authorized-user' } as any
   ];
-  Object.assign(snapshot, { debtTotalCents: 30000, utilizationPercent: 20, plannedCents: 21000, remainingCents: 21000 - snapshot.spendingCents! });
+  const computed = buildSnapshot(snapshot.state, '2026-10', '2026-10-03');
+  assert.equal(computed.debtTotalCents, 30000);
+  assert.equal(computed.utilizationPercent, 20);
+  Object.assign(snapshot, { debtTotalCents: computed.debtTotalCents, utilizationPercent: computed.utilizationPercent, plannedCents: 21000, remainingCents: 21000 - snapshot.spendingCents! });
   snapshot.categories = snapshot.categories.slice(0, 1);
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load((await createWorkbook(snapshot)) as unknown as Parameters<typeof workbook.xlsx.load>[0]);
