@@ -1,6 +1,6 @@
 export default {
   version: 1,
-  baseURL: "http://127.0.0.1:4317",
+  baseURL: "http://127.0.0.1:4321",
   referenceDir: "tests/design-fidelity/approved",
   outputDir: "test-results/design-fidelity",
   maxDiffPixelRatio: 0.01,

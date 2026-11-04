@@ -84,6 +84,7 @@ function cleanBaseUrl(value, field) {
     `${field} must be an HTTP or HTTPS URL.`,
   );
   invariant(!url.username && !url.password, `${field} must not contain credentials.`);
+  invariant(url.port !== "4317", `${field} must not target port 4317, the real local app. Use the fictional synthetic service (port 4321).`);
   return url.toString();
 }
 
