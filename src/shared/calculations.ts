@@ -95,7 +95,7 @@ function spendingAmount(t: Transaction): number {
   if (!['posted','bank-cleared','creditor-posted'].includes(t.status)) return 0;
   if (!['expense', 'giving', 'refund'].includes(t.kind)) return 0;
   const amount = t.splits?.length ? sum(t.splits.map(x => x.amountCents)) : t.amountCents;
-  return t.kind === 'refund' ? -amount : -amount;
+  return -amount;
 }
 function actualForCategory(t: Transaction, categoryId: string): number {
   if (!['posted','bank-cleared','creditor-posted'].includes(t.status)) return 0;

@@ -12,3 +12,15 @@ docs/runs/
 private/
 
 test-results/
+
+# Private financial files that must never be committed
+*.xlsx
+*.xls
+*.csv
+*.ofx
+*.qfx
+*.hbbak
+backup-manifest.json
+*.pem
+*.key
+*.p12

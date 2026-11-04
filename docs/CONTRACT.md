@@ -6,4 +6,4 @@ Coordinator owns final interface specification here and all root integration. Ro
 
 Data must distinguish observation balance dates, freshness, completeness, posted/pending financial events, and reported/authorized/cleared/creditor-posted obligations. Domain ids stable across imports, currency USD initially. Unrecognized currencies rejected or held for review, never mixed. Confirmed income is not assumed from an historical recurring pattern. Budget start October 2026.
 
-Private source intake occurs only at integration through local API/runtime, never through seed fixtures committed here. All agent test fixtures fictional. Frozen visual target pending Anthony approval. No production UI before that point.
+Private source intake occurs only at integration through local API/runtime, never through seed fixtures committed here. All agent test fixtures fictional. Frozen visual target pending Anthony approval. No production UI before that point. (Historical: money-desk-v1 was approved on 2026-09-29, and the later GPT 6.1 Sol redesign is the current visual authority; see DESIGN.md.)
