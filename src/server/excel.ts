@@ -187,7 +187,7 @@ export async function createWorkbook(snapshot: Snapshot): Promise<Buffer> {
   addRow(assumptions, ['Edit the blue inputs below.', null, snapshot.asOf, 'Changes stay in this copy.', null]);
   addRow(assumptions, ['Income adjustment', 0, snapshot.asOf, 'Editable USD dollars', null]);
   addRow(assumptions, ['Spending adjustment', 0, snapshot.asOf, 'Editable USD dollars', null]);
-  addRow(assumptions, ['Available cash from snapshot', money(snapshot.availableCents), snapshot.asOf, snapshot.availableCents == null ? UNKNOWN : 'Snapshot value', null]);
+  addRow(assumptions, ['Available cash from snapshot', snapshot.availableCents == null ? UNKNOWN : { formula: 'Overview!B6', result: snapshot.availableCents / 100 }, snapshot.asOf, snapshot.availableCents == null ? UNKNOWN : 'Snapshot value', null]);
   addRow(assumptions, ['Scenario available cash', snapshot.availableCents == null ? UNKNOWN : { formula: 'B9+B7-B8', result: snapshot.availableCents / 100 }, snapshot.asOf, snapshot.availableCents == null ? 'Unknown baseline' : 'Isolated what-if', null]);
   assumptions.getCell('B7').font = { color: { argb: BLUE }, bold: true };
   assumptions.getCell('B8').font = { color: { argb: BLUE }, bold: true };

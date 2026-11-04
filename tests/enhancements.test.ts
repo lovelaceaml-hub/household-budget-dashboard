@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {emptyState,type Debt} from '../src/shared/domain.js';
-import {accountTypeKnown,reviewCounts,payrollDates,addPaycheckDrafts,copyPreviousPlan,billCalendar,scheduledYearCost,savingsOutlook,payoffEstimate} from '../src/shared/enhancements.js';
+import {accountTypeKnown,applySavedRules,reviewCounts,payrollDates,addPaycheckDrafts,copyPreviousPlan,billCalendar,scheduledYearCost,savingsOutlook,payoffEstimate} from '../src/shared/enhancements.js';
 import {validateState} from '../src/shared/validation.js';
 import {buildSnapshot} from '../src/shared/calculations.js';
 
@@ -50,4 +50,26 @@ test('estimated payroll improves forecast without becoming confirmed income or a
  s.paychecks=[{id:'draft',date:'2026-10-08',netCents:150000,confirmed:false,received:false,givingWithheldCents:0,allocations:[{categoryId:'food',amountCents:20000}],sourceNote:'Estimated from observed payroll'}];
  const snap=buildSnapshot(validateState(s),'2026-10','2026-10-01');assert.equal(snap.forecast[0].incomeCents,0);assert.equal(snap.forecast[0].estimatedIncomeCents,150000);assert.equal(snap.forecast[0].netCents,-20000);assert.equal(snap.forecast[0].projectedNetCents,130000);assert.equal(snap.nextPayday,null);assert.equal(snap.availableCents,null);assert.equal(snap.safeToPay,false);
  s.paychecks[0].confirmed=true;const confirmed=buildSnapshot(s,'2026-10','2026-10-01');assert.equal(confirmed.forecast[0].incomeCents,150000);assert.equal(confirmed.forecast[0].estimatedIncomeCents,0);assert.equal(confirmed.forecast[0].projectedNetCents,130000);
+});
+
+test('saved rules never replace a category chosen on a manual entry',()=>{
+ const base={accountId:'a',date:'2026-10-02',currency:'USD' as const,status:'posted' as const,cashReflected:true};
+ const transactions=[
+  {...base,id:'m1',description:'Fictional Grocer',amountCents:-1000,kind:'expense' as const,source:'manual' as const,categoryId:'household'},
+  {...base,id:'m2',description:'Fictional Grocer',amountCents:-1100,kind:'expense' as const,source:'manual' as const},
+  {...base,id:'i1',description:'FICTIONAL GROCER 123',amountCents:-1200,kind:'expense' as const,source:'csv' as const,categoryId:'other'},
+  {...base,id:'i2',description:'Fictional Grocer',amountCents:-1300,kind:'expense' as const,source:'csv' as const,classificationReviewed:true,categoryId:'other'}];
+ const result=applySavedRules(transactions,[{id:'r',contains:'grocer',categoryId:'groceries'}]);
+ assert.equal(result.changed,2);
+ assert.deepEqual(result.transactions.map(t=>t.categoryId),['household','groceries','groceries','other']);
+ assert.equal(result.transactions[0],transactions[0]);
+ assert.equal(result.transactions[2].classificationReviewed,false);
+});
+
+test('an account type the user confirmed is not blocked by an old provider notice',()=>{
+ const s=emptyState();s.settings={...s.settings,accountsComplete:true};
+ s.accounts=[{id:'a',name:'Fictional checking',type:'checking',currency:'USD',balanceCents:50000,balanceDate:'2026-10-01',complete:true,providerId:'fake',typeConfirmed:true,error:'Confirm this account type before including it in available cash.'}];
+ assert.ok(!buildSnapshot(s,'2026-10','2026-10-01').missingEvidence.includes('Confirm account types before calculating cash'));
+ s.accounts[0]={...s.accounts[0],typeConfirmed:undefined};
+ assert.ok(buildSnapshot(s,'2026-10','2026-10-01').missingEvidence.includes('Confirm account types before calculating cash'));
 });

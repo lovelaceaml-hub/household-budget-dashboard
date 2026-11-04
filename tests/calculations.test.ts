@@ -189,3 +189,14 @@ test('missing essentials and cash buffer are not assumed to be zero',()=>{const 
 test('pending income does not count as received income',()=>{const s=state();s.transactions=[tx({kind:'income',amountCents:50000,status:'pending'})];assert.equal(buildSnapshot(s,'2026-10','2026-10-05').incomeCents,0);});
 
 test('authorized-user card is tracked but not household debt liability',()=>{const s=state();s.debts=[{id:'au',name:'Fictional AU card',owner:'Other owner',liability:'authorized-user',balanceCents:100000,balanceDate:'2026-10-05',aprPercent:20,minimumCents:1000,creditLimitCents:200000,kind:'credit',status:'Current'}];assert.equal(buildSnapshot(s,'2026-10','2026-10-05').debtTotalCents,null);});
+
+test('scenario plan changes apply only to the scenario month', () => {
+  const s = emptyState();
+  s.categories = [{id:'housing',name:'Housing',group:'needs'} as any];
+  s.budgetLines = [{id:'oct',month:'2026-10',categoryId:'housing',plannedCents:20_000,rolloverCents:0},{id:'nov',month:'2026-11',categoryId:'housing',plannedCents:20_000,rolloverCents:0}];
+  const result = compareScenario(s,'2026-10','2026-10-05',{plannedChanges:{housing:30_000}});
+  assert.equal(s.budgetLines[1].plannedCents,20_000);
+  const oct = result.scenario.categories.find(c=>c.categoryId==='housing');
+  assert.equal(oct?.plannedCents,30_000);
+  assert.doesNotThrow(()=>compareScenario(s,'2026-10','2026-10-05',{plannedChanges:{}, obligationChanges:{}}));
+});

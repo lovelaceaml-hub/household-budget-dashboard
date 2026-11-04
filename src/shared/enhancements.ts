@@ -1,4 +1,4 @@
-import type {Account,BudgetState,Debt,Paycheck,SavingsGoal,Transaction} from './domain.js';
+import type {Account,BudgetState,Debt,Paycheck,Rule,SavingsGoal,Transaction} from './domain.js';
 import {addMonths,daysInMonth,occurrencesBetween} from './calculations.js';
 
 export function accountTypeKnown(a:Account):boolean {
@@ -6,6 +6,19 @@ export function accountTypeKnown(a:Account):boolean {
 }
 export function needsMovementReview(t:Transaction):boolean {
   return t.source!=='manual' && t.classificationReviewed!==true;
+}
+/** Saved rules classify unreviewed entries only. A category the user chose on a manual entry is never replaced. */
+export function applySavedRules(transactions:readonly Transaction[],rules:readonly Rule[]):{transactions:Transaction[];changed:number} {
+  let changed=0;
+  const next=transactions.map(t=>{
+    if(t.classificationReviewed===true||t.splits?.length)return t;
+    if(t.source==='manual'&&t.categoryId)return t;
+    const rule=rules.find(r=>t.description.toLowerCase().includes(r.contains.toLowerCase()));
+    if(!rule)return t;
+    changed++;
+    return {...t,categoryId:rule.categoryId,kind:rule.kind??t.kind,classificationReviewed:false};
+  });
+  return {transactions:next,changed};
 }
 export function reviewCounts(state:BudgetState) {
   return {accounts:state.accounts.filter(a=>!accountTypeKnown(a)).length,

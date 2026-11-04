@@ -13,7 +13,7 @@ One private place to plan paychecks, track monthly spending, manage obligations,
 - [Current handoff](docs/HANDOFF.md)
 - [Data and API contract](docs/INTERFACES.md)
 
-The installed Mac LaunchAgent keeps the local app running after the launcher window closes and starts it at login. Use [Start Household Budget](scripts/Start%20Household%20Budget.command) to open it. Development checks use Node 24: `npm run build`, `npm test`, `npm run ui:verify`, and `npm run redesign:verify`. The app binds only to 127.0.0.1:4317. An occupied port fails without terminating another app.
+The installed Mac LaunchAgent keeps the local app running after the launcher window closes and starts it at login. Use [Start Household Budget](scripts/Start%20Household%20Budget.command) to open it. Development checks use Node 24 (see `.nvmrc`): `npm run check`, `npm run build`, `npm test`, `npm run ui:verify`, and `npm run redesign:verify`. The app binds only to 127.0.0.1:4317. An occupied port fails without terminating another app.
 
 The active SQLite database lives in the user's Library/Application Support/Household Budget Dashboard folder. It is never stored in this repository. Runtime config.json in that folder can contain an existing approved private Drive folder as privateOutputDir. Exported workbooks and encrypted backups go there. Secrets live in macOS Keychain. No bank connection exists until the user explicitly enters a setup token locally.
 
