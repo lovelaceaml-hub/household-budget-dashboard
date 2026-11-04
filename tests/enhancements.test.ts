@@ -65,3 +65,11 @@ test('saved rules never replace a category chosen on a manual entry',()=>{
  assert.equal(result.transactions[0],transactions[0]);
  assert.equal(result.transactions[2].classificationReviewed,false);
 });
+
+test('an account type the user confirmed is not blocked by an old provider notice',()=>{
+ const s=emptyState();s.settings={...s.settings,accountsComplete:true};
+ s.accounts=[{id:'a',name:'Fictional checking',type:'checking',currency:'USD',balanceCents:50000,balanceDate:'2026-10-01',complete:true,providerId:'fake',typeConfirmed:true,error:'Confirm this account type before including it in available cash.'}];
+ assert.ok(!buildSnapshot(s,'2026-10','2026-10-01').missingEvidence.includes('Confirm account types before calculating cash'));
+ s.accounts[0]={...s.accounts[0],typeConfirmed:undefined};
+ assert.ok(buildSnapshot(s,'2026-10','2026-10-01').missingEvidence.includes('Confirm account types before calculating cash'));
+});

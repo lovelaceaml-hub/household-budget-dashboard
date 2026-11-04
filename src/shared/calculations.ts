@@ -122,7 +122,7 @@ function monthlyCategories(state: BudgetState, month: string, asOf: DateOnly, tx
   });
 }
 function cashView(state: BudgetState, asOf: DateOnly, month: string, txs: Transaction[], missing: string[]): {cash:Cents|null; unreflected:Cents; reservedTxIds:Set<string>; unreflectedByAccount:Map<string,Cents>} {
-  const untyped = state.accounts.some(a=>a.typeConfirmed===false || a.error?.includes('Confirm this account type'));
+  const untyped = state.accounts.some(a=>a.typeConfirmed===false || (a.typeConfirmed!==true && a.error?.includes('Confirm this account type')));
   if(untyped) missing.push('Confirm account types before calculating cash');
   const accounts = state.accounts.filter(a => cashTypes.has(a.type));
   if (!accounts.length) missing.push('No cash account');
@@ -253,8 +253,8 @@ export function compareScenario(state:BudgetState, month:string, asOf:DateOnly, 
   const baseline = buildSnapshot(state,month,asOf);
   const adjusted:BudgetState = {...state,
     paychecks:state.paychecks.map((p,i) => i === state.paychecks.findIndex(x => x.date.slice(0,7) === month && x.netCents !== null) && p.netCents !== null ? {...p,netCents:money(p.netCents + (scenario.paycheckDeltaCents ?? 0),'scenario paycheck')} : p),
-    obligations:state.obligations.map(o => scenario.obligationChanges?.[o.id] === undefined ? o : {...o,amountCents:money(scenario.obligationChanges[o.id],'scenario obligation')}),
-    budgetLines:state.budgetLines.map(b => scenario.plannedChanges?.[b.categoryId] === undefined ? b : {...b,plannedCents:money(scenario.plannedChanges[b.categoryId],'scenario plan')})};
+    obligations:state.obligations.map(o => !scenario.obligationChanges || !Object.hasOwn(scenario.obligationChanges,o.id) ? o : {...o,amountCents:money(scenario.obligationChanges[o.id],'scenario obligation')}),
+    budgetLines:state.budgetLines.map(b => b.month !== month || !scenario.plannedChanges || !Object.hasOwn(scenario.plannedChanges,b.categoryId) ? b : {...b,plannedCents:money(scenario.plannedChanges[b.categoryId],'scenario plan')})};
   const result = buildSnapshot(adjusted,month,asOf);
   return {baseline,scenario:result,deltaAvailableCents:baseline.availableCents === null || result.availableCents === null ? null : result.availableCents - baseline.availableCents};
 }
