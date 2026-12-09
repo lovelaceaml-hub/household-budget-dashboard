@@ -1,7 +1,7 @@
 import {useState,type FormEvent} from 'react';
 import type {PanelProps} from './model.js';
 import {centsInput,dateLabel,money,newId,showError} from './model.js';
-import type {Account,BudgetState} from '../shared/domain.js';
+import type {Account} from '../shared/domain.js';
 import {accountTypeKnown,reviewCounts,payrollDates,addPaycheckDrafts,copyPreviousPlan,billCalendar,scheduledYearCost,savingsOutlook,payoffEstimate,type PayCadence} from '../shared/enhancements.js';
 import {addMonths,buildSnapshot,daysInMonth} from '../shared/calculations.js';
 

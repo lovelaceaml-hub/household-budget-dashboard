@@ -1,4 +1,4 @@
-import type { Account, BudgetState, Cents, DateOnly, ForecastMonth, MonthlyCategory, Obligation, Snapshot, Transaction } from './domain.js';
+import type { BudgetState, Cents, DateOnly, ForecastMonth, MonthlyCategory, Obligation, Snapshot, Transaction } from './domain.js';
 
 const DAY = 86_400_000;
 const cashTypes = new Set(['checking', 'savings', 'cash']);

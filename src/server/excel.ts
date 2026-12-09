@@ -7,7 +7,6 @@ import type { Snapshot, Obligation } from '../shared/domain.js';
 const MONEY = '$#,##0.00;[Red]($#,##0.00);$0.00';
 const BLUE = 'FF164F9A';
 const NAVY = 'FF14283E';
-const PALE = 'FFEAF2F9';
 const UNKNOWN = 'Unknown';
 const FORECAST_HEADER = 19;
 const FIRST_FORECAST_ROW = FORECAST_HEADER + 1;
