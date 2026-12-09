@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import type {BudgetState,Snapshot} from '../shared/domain.js';
+import type {BudgetState} from '../shared/domain.js';
 import {buildSnapshot} from '../shared/calculations.js';
 import {approvedFixture} from './fixture.js';
 import {request} from './api.js';
